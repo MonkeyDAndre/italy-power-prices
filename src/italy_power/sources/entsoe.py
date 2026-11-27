@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
@@ -39,6 +40,10 @@ class FetchSummary:
     skipped: int = 0
     no_data: int = 0
     failed: list[str] = field(default_factory=list)
+
+
+def _redact(text: str) -> str:
+    return re.sub(r"securityToken=[^&\s'\"]+", "securityToken=***", text)
 
 
 def make_client() -> EntsoePandasClient:
@@ -137,7 +142,7 @@ def fetch_all(
                     df = fetch_month(client, ds.name, area, month)
                 except Exception as exc:
                     summary.failed.append(key)
-                    storage.log_fetch({**entry, "status": "error", "detail": repr(exc)})
+                    storage.log_fetch({**entry, "status": "error", "detail": _redact(repr(exc))})
                     continue
                 if df is None or df.empty:
                     summary.no_data += 1

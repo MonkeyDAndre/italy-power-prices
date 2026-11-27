@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 from entsoe.exceptions import NoMatchingDataError
 
-from italy_power import config, storage
+from italy_power import config, paths, storage
 from italy_power.sources import entsoe
 
 
@@ -88,7 +88,23 @@ def test_fetch_all_writes_files_and_resumes() -> None:
     assert (second.fetched, second.skipped) == (2, 1)  # Jan skipped; Feb and Mar re-fetched
 
 
-def test_fetch_all_records_failures_and_continues(monkeypatch) -> None:
+def test_fetch_all_redacts_token_in_log() -> None:
+    datasets = (config.EntsoeDataset("load", ("IT_SUD",)),)
+
+    class Leaky(FakeClient):
+        def query_load(self, country_code, start, end):
+            raise ValueError(
+                "401 Client Error for url: "
+                "https://web-api.tp.entsoe.eu/api?securityToken=SECRET123&documentType=A65"
+            )
+
+    entsoe.fetch_all(Leaky(), date(2024, 1, 20), datasets=datasets, start=date(2024, 1, 1))
+    log = (paths.raw_dir() / "fetch_log.jsonl").read_text(encoding="utf-8")
+    assert "SECRET123" not in log
+    assert "securityToken=***" in log
+
+
+def test_fetch_all_records_failures_and_continues() -> None:
     datasets = (config.EntsoeDataset("load", ("IT_SUD", "IT_SICI")),)
 
     class Broken(FakeClient):
