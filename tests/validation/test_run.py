@@ -2,7 +2,6 @@ import json
 from datetime import date
 
 import pandas as pd
-import pytest
 
 from italy_power import paths, storage
 from italy_power.validation import report, run, schemas
@@ -54,7 +53,6 @@ def test_missing_area_is_reported_as_warning() -> None:
     assert missing[0].status == "warn"
 
 
-@pytest.mark.skip(reason="needs Task 12")
 def test_validate_all_writes_quality_report() -> None:
     _write_month("day_ahead_prices", "IT_NORD", "2024-01-01", "2024-02-01")
     run.validate_all(today=date(2024, 1, 31))
