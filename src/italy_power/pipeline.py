@@ -1,0 +1,44 @@
+"""Pipeline steps used by the CLI: fetch, validate, build."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+from datetime import date
+
+from italy_power import paths
+from italy_power.sources import ecb, eex_auctions, eex_ngp, entsoe, worldbank
+from italy_power.transform import fuels, tables
+from italy_power.validation import report, run
+
+SOURCES = ("entsoe", "worldbank", "ecb", "eex_auctions", "eex_ngp")
+
+
+def fetch(source: str, today: date, refresh: bool = False) -> dict[str, object]:
+    if source == "entsoe":
+        return asdict(entsoe.fetch_all(entsoe.make_client(), today, refresh=refresh))
+    if source == "worldbank":
+        return {"rows": len(worldbank.fetch())}
+    if source == "ecb":
+        return {"rows": len(ecb.fetch())}
+    if source == "eex_auctions":
+        return {"rows": len(eex_auctions.fetch(today, refresh=refresh))}
+    if source == "eex_ngp":
+        return {"rows": len(eex_ngp.fetch(today))}
+    raise ValueError(f"unknown source: {source}")
+
+
+def validate(today: date) -> dict[str, int]:
+    results = run.validate_all(today)
+    return {s: sum(r.status == s for r in results) for s in ("pass", "warn", "fail")}
+
+
+def build(today: date, allow_fail: bool = False) -> dict[str, int]:
+    quality_path = paths.reports_dir() / "quality.json"
+    if not quality_path.exists():
+        raise RuntimeError(f"{quality_path} not found: run `italy-power validate` before `build`.")
+    results = report.read_report(quality_path)
+    skip = set() if allow_fail else report.failed_datasets(results)
+    rows = tables.build_electricity(skip=skip)
+    if allow_fail or "gas" not in skip:
+        rows |= fuels.build_fuels(today)
+    return rows
