@@ -4,6 +4,7 @@
 
 # Data (raw downloads are never committed)
 data/raw/
+data/interim/
 *.duckdb
 *.duckdb.wal
 
