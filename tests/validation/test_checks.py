@@ -1,0 +1,110 @@
+from datetime import date
+
+import pandas as pd
+
+from italy_power.validation import checks
+
+
+def _hourly(start: str, end: str, area: str = "IT_NORD", value: float = 50.0) -> pd.DataFrame:
+    ts = pd.date_range(start, end, freq="1h", tz="Europe/Rome", inclusive="left").tz_convert("UTC")
+    return pd.DataFrame({"timestamp": ts, "value": value, "area": area})
+
+
+def test_duplicates_fail() -> None:
+    df = _hourly("2025-06-01", "2025-06-02")
+    dup = pd.concat([df, df.iloc[:2]])
+    assert checks.check_duplicates(df, "prices", "IT_NORD", ["timestamp"])[0].status == "pass"
+    res = checks.check_duplicates(dup, "prices", "IT_NORD", ["timestamp"])[0]
+    assert res.status == "fail"
+    assert "2" in res.detail
+
+
+def test_completeness_handles_dst_days() -> None:
+    # 2025-03-30 has 23 hours and 2025-10-26 has 25: complete data must pass.
+    # Checked separately: concatenated, the months between them would be fully missing days.
+    spring = _hourly("2025-03-30", "2025-03-31")
+    autumn = _hourly("2025-10-26", "2025-10-27")
+    assert len(spring) == 23
+    assert len(autumn) == 25
+    assert checks.check_completeness(spring, "prices", "IT_NORD")[0].status == "pass"
+    assert checks.check_completeness(autumn, "prices", "IT_NORD")[0].status == "pass"
+
+
+def test_completeness_warns_on_small_gap_and_fails_on_large() -> None:
+    df = _hourly("2025-01-01", "2025-05-01")  # 2879 hours
+    small = df.drop(index=df.index[100:110])  # 10 missing < 1 %
+    large = df.drop(index=df.index[100:200])  # 100 missing > 1 %, incl. three whole days
+    assert checks.check_completeness(small, "prices", "IT_NORD")[0].status == "warn"
+    assert checks.check_completeness(large, "prices", "IT_NORD")[0].status == "fail"
+
+
+def test_completeness_after_switch_to_15_minutes() -> None:
+    ts = pd.date_range(
+        "2025-10-01", "2025-10-03", freq="15min", tz="Europe/Rome", inclusive="left"
+    ).tz_convert("UTC")
+    df = pd.DataFrame({"timestamp": ts, "value": 1.0, "area": "IT_NORD"})
+    assert checks.check_completeness(df, "prices", "IT_NORD")[0].status == "pass"
+
+
+def test_completeness_per_group_for_generation() -> None:
+    base = _hourly("2025-06-01", "2025-06-03")
+    gen = pd.concat(
+        [
+            base.assign(psr_type="Solar", direction="generation"),
+            base.iloc[:-5].assign(psr_type="Fossil Gas", direction="generation"),
+        ]
+    )
+    res = checks.check_completeness(gen, "generation", "IT", ["psr_type", "direction"])[0]
+    assert res.status == "fail"  # 5 of 96 rows missing > 1 %
+    assert "Fossil Gas" in res.detail
+
+
+def test_resolution_reports_switch_date() -> None:
+    df = pd.concat(
+        [
+            _hourly("2025-09-30", "2025-10-01"),
+            pd.DataFrame(
+                {
+                    "timestamp": pd.date_range(
+                        "2025-10-01", periods=96, freq="15min", tz="Europe/Rome"
+                    ).tz_convert("UTC"),
+                    "value": 1.0,
+                    "area": "IT_NORD",
+                }
+            ),
+        ]
+    )
+    res = checks.check_resolution(df, "prices", "IT_NORD")[0]
+    assert res.status == "pass"
+    assert "2025-10-01" in res.detail
+
+
+def test_range_fails_outside_bounds() -> None:
+    df = _hourly("2025-06-01", "2025-06-02")
+    df.loc[3, "value"] = 9999.0
+    assert checks.check_range(df, "prices", "IT_NORD", -500, 5000)[0].status == "fail"
+
+
+def test_coverage_warns_when_data_ends_early() -> None:
+    df = _hourly("2024-01-01", "2024-02-01")
+    res = checks.check_coverage(df, "prices", "IT_NORD", date(2024, 1, 1), date(2024, 3, 1))
+    assert res[0].status == "warn"
+
+
+def test_zonal_load_sum() -> None:
+    zone_a = _hourly("2025-06-01", "2025-06-02", "A", 600.0)
+    zone_b = _hourly("2025-06-01", "2025-06-02", "B", 400.0)
+    zonal = pd.concat([zone_a, zone_b])
+    good = _hourly("2025-06-01", "2025-06-02", "IT", 1010.0)
+    bad = _hourly("2025-06-01", "2025-06-02", "IT", 1200.0)
+    assert checks.check_zonal_load_sum(zonal, good)[0].status == "pass"
+    assert checks.check_zonal_load_sum(zonal, bad)[0].status == "warn"
+
+
+def test_gas_cross_source() -> None:
+    days = pd.date_range("2026-10-01", "2026-10-31", freq="D")
+    daily = pd.DataFrame({"date": days, "ttf_eur_mwh": 30.0})
+    close = pd.DataFrame({"month": [pd.Timestamp("2026-10-01")], "eur_mwh": [31.0]})
+    far = pd.DataFrame({"month": [pd.Timestamp("2026-10-01")], "eur_mwh": [40.0]})
+    assert checks.check_gas_cross_source(daily, close, "eex_ngp")[0].status == "pass"
+    assert checks.check_gas_cross_source(daily, far, "eex_ngp")[0].status == "warn"

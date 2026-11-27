@@ -18,7 +18,7 @@ def local_day_bounds(day: date, tz: str = LOCAL_TZ) -> tuple[pd.Timestamp, pd.Ti
 
 def hours_in_local_day(day: date, tz: str = LOCAL_TZ) -> float:
     start, end = local_day_bounds(day, tz)
-    return (end - start) / pd.Timedelta(hours=1)
+    return float((end - start).total_seconds() / 3600)
 
 
 def add_resolution(df: pd.DataFrame, group_cols: list[str]) -> pd.DataFrame:
