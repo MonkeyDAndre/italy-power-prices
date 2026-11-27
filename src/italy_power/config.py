@@ -1,0 +1,65 @@
+"""Project-wide configuration: areas, datasets, sources, thresholds and constants."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+
+START_DATE = date(2024, 1, 1)
+LOCAL_TZ = "Europe/Rome"
+
+ITALIAN_ZONES: tuple[str, ...] = (
+    "IT_NORD",
+    "IT_CNOR",
+    "IT_CSUD",
+    "IT_SUD",
+    "IT_CALA",
+    "IT_SICI",
+    "IT_SARD",
+)
+ITALY = "IT"
+NEIGHBOURS: tuple[str, ...] = ("ES", "FR", "DE_LU", "AT", "CH", "SI", "GR")
+
+
+@dataclass(frozen=True)
+class EntsoeDataset:
+    name: str
+    areas: tuple[str, ...]
+
+
+ENTSOE_DATASETS: tuple[EntsoeDataset, ...] = (
+    EntsoeDataset("day_ahead_prices", ITALIAN_ZONES + NEIGHBOURS),
+    EntsoeDataset("load", (ITALY, *ITALIAN_ZONES, "ES")),
+    EntsoeDataset("generation", (ITALY, *ITALIAN_ZONES, "ES")),
+)
+
+# Source URLs. The World Bank file name carries a document id that may change when the
+# Pink Sheet is republished; the connector fails loudly if the download is not an XLSX.
+WORLD_BANK_CMO_MONTHLY_URL = (
+    "https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/"
+    "related/CMO-Historical-Data-Monthly.xlsx"
+)
+ECB_USD_EUR_URL = (
+    "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A"
+    "?format=csvdata&startPeriod={start}"
+)
+EEX_AUCTIONS_YEAR_URL = (
+    "https://public.eex-group.com/eex/eua-auction-report/"
+    "emission-spot-primary-market-auction-report-{year}-data.xlsx"
+)
+EEX_AUCTIONS_ARCHIVE_URL = (
+    "https://www.eex.com/fileadmin/EEX/Downloads/Markets/Environmentals/"
+    "EUA_Emission_Spot_Primary_Market_Auction_Report/Archive_Reports/"
+    "emission-spot-primary-market-auction-report-2012-2025-data.zip"
+)
+EEX_NGP_TTF_URL = "https://gasandregistry.eex.com/Gas/NGP/TTF_NGP_60_Days.csv"
+
+# Validation thresholds (plausibility bounds, not market rules).
+PRICE_RANGE = (-500.0, 5000.0)  # EUR/MWh
+LOAD_RANGE_MW = (0.0, 80_000.0)
+GENERATION_RANGE_MW = (0.0, 80_000.0)
+MISSING_FAIL_SHARE = 0.01  # more than 1 % of expected intervals missing -> fail
+ZONAL_LOAD_TOLERANCE = 0.03  # median relative gap between sum of zones and Italy
+GAS_CROSS_CHECK_TOLERANCE = 0.10  # relative gap between monthly averages of two gas sources
+
+MWH_PER_MMBTU = 0.293071
