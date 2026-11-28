@@ -57,3 +57,17 @@ def test_validate_all_writes_quality_report() -> None:
     _write_month("day_ahead_prices", "IT_NORD", "2024-01-01", "2024-02-01")
     run.validate_all(today=date(2024, 1, 31))
     assert (paths.reports_dir() / "quality.json").exists()
+
+
+def test_validate_generation_completeness_is_area_level() -> None:
+    ts = pd.date_range(
+        "2024-01-01", "2024-02-01", freq="1h", tz="Europe/Rome", inclusive="left"
+    ).tz_convert("UTC")
+    solar = pd.DataFrame({"timestamp": ts, "psr_type": "Solar", "value": 5.0})
+    geo = pd.DataFrame({"timestamp": ts[::2], "psr_type": "Geothermal", "value": 1.0})
+    df = pd.concat([solar, geo]).assign(direction="generation", area="IT")
+    storage.write_parquet(df, storage.raw_path("entsoe", "generation", "IT", date(2024, 1, 1)))
+    results = run.validate_electricity(today=date(2024, 1, 31))
+    gen = {r.check: r for r in results if r.dataset == "generation" and r.area == "IT"}
+    assert gen["completeness"].status == "pass"
+    assert "type_coverage" in gen

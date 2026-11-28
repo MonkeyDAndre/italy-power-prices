@@ -105,6 +105,39 @@ def check_completeness(
     return [CheckResult("completeness", dataset, area, status, detail)]
 
 
+def check_type_coverage(df: pd.DataFrame, dataset: str, area: str) -> list[CheckResult]:
+    """Informational: how sparse each (psr_type, direction) series is within the area."""
+    total = df["timestamp"].nunique()
+    share = (df.groupby(["psr_type", "direction"])["timestamp"].nunique() / total).sort_values()
+    lowest = ", ".join(f"{p} {d}: {v:.1%}" for (p, d), v in share.head(5).items())
+    detail = f"{len(share)} series; lowest coverage: {lowest}"
+    return [CheckResult("type_coverage", dataset, area, "pass", detail)]
+
+
+def check_categories_present(
+    df: pd.DataFrame,
+    dataset: str,
+    area: str,
+    required: tuple[str, ...] = ("Solar", "Fossil Gas"),
+) -> list[CheckResult]:
+    missing = [t for t in required if not (df["psr_type"] == t).any()]
+    if missing:
+        return [
+            CheckResult(
+                "categories_present", dataset, area, "warn", f"no rows for: {', '.join(missing)}"
+            )
+        ]
+    return [
+        CheckResult(
+            "categories_present",
+            dataset,
+            area,
+            "pass",
+            f"all required types: {', '.join(required)}",
+        )
+    ]
+
+
 def check_resolution(
     df: pd.DataFrame, dataset: str, area: str, group_cols: list[str] | None = None
 ) -> list[CheckResult]:

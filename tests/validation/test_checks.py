@@ -120,3 +120,32 @@ def test_gas_cross_source() -> None:
     far = pd.DataFrame({"month": [pd.Timestamp("2026-10-01")], "eur_mwh": [40.0]})
     assert checks.check_gas_cross_source(daily, close, "eex_ngp")[0].status == "pass"
     assert checks.check_gas_cross_source(daily, far, "eex_ngp")[0].status == "warn"
+
+
+def _gen_series(psr: str, hours: list[int]) -> pd.DataFrame:
+    ts = pd.Timestamp("2024-01-10", tz="UTC") + pd.to_timedelta(hours, unit="h")
+    return pd.DataFrame(
+        {"timestamp": ts, "psr_type": psr, "direction": "generation", "value": 1.0, "area": "IT"}
+    )
+
+
+def test_check_type_coverage_reports_sparse_series() -> None:
+    df = pd.concat(
+        [
+            _gen_series("Solar", list(range(24))),
+            _gen_series("Hydro Pumped Storage", list(range(6))),
+        ]
+    )
+    [res] = checks.check_type_coverage(df, "generation", "IT")
+    assert res.status == "pass"
+    assert "Hydro Pumped Storage generation: 25.0%" in res.detail
+
+
+def test_check_categories_present() -> None:
+    no_solar = _gen_series("Fossil Gas", [0, 1])
+    [res] = checks.check_categories_present(no_solar, "generation", "IT")
+    assert res.status == "warn"
+    assert "Solar" in res.detail
+    both = pd.concat([no_solar, _gen_series("Solar", [0, 1])])
+    [res] = checks.check_categories_present(both, "generation", "IT")
+    assert res.status == "pass"

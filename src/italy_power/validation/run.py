@@ -33,7 +33,15 @@ def validate_electricity(today: date) -> list[CheckResult]:
             results += schemas.check_schema(df, schema, ds.name, area)
             results += checks.check_duplicates(df, ds.name, area, keys)
             results += checks.check_coverage(df, ds.name, area, config.START_DATE, today)
-            results += checks.check_completeness(df, ds.name, area, groups)
+            if is_gen:
+                # An interval counts as present when at least one production type reports:
+                # ENTSO-E omits sporadic types, so per-type completeness is meaningless.
+                area_ts = df[["timestamp"]].drop_duplicates().assign(value=0.0, area=area)
+                results += checks.check_completeness(area_ts, ds.name, area)
+                results += checks.check_type_coverage(df, ds.name, area)
+                results += checks.check_categories_present(df, ds.name, area)
+            else:
+                results += checks.check_completeness(df, ds.name, area)
             results += checks.check_resolution(df, ds.name, area, groups)
             results += checks.check_range(df, ds.name, area, low, high)
     zonal = pd.concat([storage.read_raw("entsoe", "load", z) for z in config.ITALIAN_ZONES])
