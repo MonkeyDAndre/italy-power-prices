@@ -1,4 +1,5 @@
 import json
+import threading
 from datetime import date
 
 import pandas as pd
@@ -164,15 +165,25 @@ def test_fetch_all_concurrent_records_failures() -> None:
 
 def test_fetch_all_interrupt_cancels_pending_jobs() -> None:
     datasets = (config.EntsoeDataset("load", ("IT_SUD",)),)
+    release = threading.Event()
+    started: list[int] = []
 
     class Interrupted(FakeClient):
         def query_load(self, country_code, start, end):
-            super()._check("load", country_code)
-            raise KeyboardInterrupt
+            started.append(1)
+            if len(started) == 1:
+                raise KeyboardInterrupt
+            # Later jobs block (bounded, so the test can never hang) until released.
+            release.wait(timeout=2)
+            return super().query_load(country_code, start, end)
 
     client = Interrupted()
-    with pytest.raises(KeyboardInterrupt):
-        entsoe.fetch_all(
-            client, date(2026, 1, 20), datasets=datasets, start=date(2024, 1, 1), workers=1
-        )
-    assert len(client.calls) < 10  # 25 months queued; the rest were cancelled
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            entsoe.fetch_all(
+                client, date(2026, 1, 20), datasets=datasets, start=date(2024, 1, 1), workers=1
+            )
+    finally:
+        release.set()
+    # 25 months queued: only the failing job plus at most one already dequeued may have started.
+    assert len(started) <= 2
