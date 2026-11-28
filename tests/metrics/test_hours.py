@@ -45,3 +45,28 @@ def test_classify_by_mix_and_mix_class_prices() -> None:
     out = hours.mix_class_prices(hours.classify_by_mix(df, mix), ["area"]).set_index("mix_class")
     assert out.loc["gas_dependent", "intervals"] == 1
     assert out.loc["solar_rich", "intervals"] == 1
+
+
+def test_zero_price_in_solar_hour_counts_as_zero_or_negative() -> None:
+    values = [50.0] * 24
+    values[12] = 0.0
+    out = hours.window_prices(hours.classify_fixed(_day(values)), ["area"]).set_index("window")
+    assert out.loc["solar", "zero_or_negative"] == 1
+
+
+def test_same_hour_counts_in_both_mix_classes() -> None:
+    df = _day([50.0] * 24)
+    mix = df[["area", "timestamp"]].assign(gas_share=0.1, solar_share=0.1)
+    mix.loc[12, "gas_share"] = 0.3
+    mix.loc[12, "solar_share"] = 0.3
+    out = hours.mix_class_prices(hours.classify_by_mix(df, mix), ["area"]).set_index("mix_class")
+    assert out.loc["gas_dependent", "intervals"] == 1
+    assert out.loc["solar_rich", "intervals"] == 1
+
+
+def test_share_exactly_at_threshold_is_not_classified() -> None:
+    df = _day([50.0] * 24)
+    mix = df[["area", "timestamp"]].assign(gas_share=0.2, solar_share=0.2)
+    out = hours.classify_by_mix(df, mix)
+    assert not out["gas_dependent"].any()
+    assert not out["solar_rich"].any()
