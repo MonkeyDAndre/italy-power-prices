@@ -55,7 +55,10 @@ Built by `italy-power metrics` from the processed and interim tables, one file e
 [`methodology.md`](methodology.md). Common derived columns: `local_date` (calendar day in
 Europe/Rome), `local_hour` (0–23, hour-beginning, Europe/Rome), `month` (first day of the local
 month), `weekend` (Saturday or Sunday), `season` (`winter` Dec–Feb, `spring`, `summer`,
-`autumn`). No table contains raw EEX gas or carbon prices; only the derived `srmc_eur_mwh`.
+`autumn`). No table contains raw EEX gas or carbon prices, nor per-day or per-interval gas
+power costs from which they could be recovered: the gas power cost is published only as a
+monthly mean (`gas_cost_monthly`) and the gap `price − cost` only as monthly quantiles
+(`gas_gap_monthly`). See data-sources.md, "Why only monthly gas-cost aggregates are published".
 
 ### `prices_hourly` — hourly prices, all areas and Italy
 
@@ -84,13 +87,26 @@ Same columns as `prices_hourly`, native 15-minute intervals from 2025-10-01, Ita
 | `battery_charge_mw` | float | MW | `Energy storage` charging (consumption direction); NaN before storage reporting starts (as `battery_mw`), 0 when reporting but not charging. |
 | `solar_share`, `wind_solar_share`, `renewable_share`, `gas_share`, `fossil_share` | float | 0–1 | Category / total generation; empty if total generation is 0. |
 
-### `gas_cost_daily` — daily gas power cost
+### `gas_cost_monthly` — monthly gas power cost
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `date` | datetime64 | | Calendar day. |
-| `srmc_eur_mwh` | float | EUR/MWh | `gas / 0.5 + 0.37 × EUA + 2` (derived; inputs not published). |
-| `gas_source` | string | | `eex_ngp` or `worldbank_monthly` (gas price used that day). |
+| `month` | datetime64 | | First day of the calendar month. |
+| `srmc_eur_mwh` | float | EUR/MWh | Mean over the month's days of the daily `gas / 0.5 + 0.37 × EUA + 2` (derived; inputs not published). |
+| `gas_source` | string | | Gas source used on most days of the month (`eex_ngp` or `worldbank_monthly`). |
+| `days` | int | | Days with a gas power cost in the month. |
+
+The daily values are written only to `data/interim/gas_cost_daily.parquet` (git-ignored) for
+local analysis.
+
+### `gas_gap_monthly` — monthly distribution of the gap to the gas power cost
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area` | string | | As in `gas_influence_hourly`. |
+| `month` | datetime64 | | First day of the local month. |
+| `intervals` | int | | Hours with a price and a gas power cost. |
+| `q10`, `q25`, `q50`, `q75`, `q90` | float | EUR/MWh | Quantiles of the hourly gap `price − gas power cost of the local day`. |
 
 ### `gas_influence_hourly`, `gas_influence_15min` — interval flags
 
@@ -99,12 +115,11 @@ Same columns as `prices_hourly`, native 15-minute intervals from 2025-10-01, Ita
 | `area`, `timestamp` | | | As in the price tables (15-minute table: Italian areas from 2025-10-01). |
 | `local_date`, `local_hour`, `month`, `weekend`, `season` | | | Local-time columns (see above). |
 | `price_eur_mwh` | float | EUR/MWh | Day-ahead price of the interval. |
-| `srmc_eur_mwh` | float | EUR/MWh | Gas power cost of the local day. |
-| `gap_eur_mwh` | float | EUR/MWh | `price − srmc`. |
-| `influenced` | bool | | `price ≥ srmc`. |
+| `influenced` | bool | | `price ≥` gas power cost of the local day. |
 | `gas_source` | string | | Gas price source of that day. |
 
-Days without a gas power cost (the current day) are absent.
+Days without a gas power cost (the current day) are absent. The per-interval gas power cost
+and gap are not published (see `gas_cost_monthly`, `gas_gap_monthly`).
 
 ### `gas_influence_sensitivity` — gas influence under alternative assumptions
 
@@ -233,4 +248,4 @@ analyses. Differences are expected and are stated in the methodology.
   futures. The auction price is usually close but not identical; expect small differences in the
   gas power cost.
 - **Gas power cost.** Built from the above (`gas_price / 0.5 + 0.37 x carbon_price + 2`);
-  only the derived cost, not its restricted inputs, is published (`gas_cost_daily`).
+  only monthly means of the derived cost are published (`gas_cost_monthly`).

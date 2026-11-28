@@ -73,3 +73,14 @@ def test_empty_input() -> None:
     out = gas_influence.share(flags, ["area"])
     assert out.empty
     assert list(out.columns) == ["area", "intervals", "influenced_share"]
+
+
+def test_gap_monthly_counts_intervals_and_quantiles() -> None:
+    flags = gas_influence.flag_intervals(_prices([100.0 + d for d in range(-50, 51, 10)]), COST)
+    out = gas_influence.gap_monthly(flags)
+    assert list(out.columns) == ["area", "month", "intervals", "q10", "q25", "q50", "q75", "q90"]
+    row = out.iloc[0]
+    assert row["month"] == pd.Timestamp("2026-03-01")
+    assert row["intervals"] == 11
+    assert row["q50"] == pytest.approx(0.0)
+    assert row["q10"] == pytest.approx(-40.0)

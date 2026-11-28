@@ -24,3 +24,19 @@ def gas_power_cost(
     )
     out = merged.dropna(subset=["srmc_eur_mwh"])
     return out[["date", "srmc_eur_mwh", "gas_source"]].reset_index(drop=True)
+
+
+def monthly_cost(cost: pd.DataFrame) -> pd.DataFrame:
+    """Monthly mean gas power cost: the only gas-cost aggregate that is published.
+
+    Per-day values would let a reader recover the restricted EEX gas and carbon prices.
+    `gas_source` is the source used on most days of the month; `days` counts the days.
+    """
+    month = cost["date"].dt.to_period("M").dt.to_timestamp()
+    work = cost.assign(month=month)
+    out = work.groupby("month", as_index=False).agg(
+        srmc_eur_mwh=("srmc_eur_mwh", "mean"),
+        gas_source=("gas_source", lambda s: s.value_counts().index[0]),
+        days=("date", "nunique"),
+    )
+    return out[["month", "srmc_eur_mwh", "gas_source", "days"]]

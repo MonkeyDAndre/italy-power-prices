@@ -37,6 +37,12 @@ def gap_quantiles(
     return q.reset_index()
 
 
+def gap_monthly(flags: pd.DataFrame) -> pd.DataFrame:
+    """Monthly distribution of `price - gas power cost` per area (published instead of the gaps)."""
+    counts = flags.groupby(["area", "month"], as_index=False).agg(intervals=("gap_eur_mwh", "size"))
+    return counts.merge(gap_quantiles(flags, ["area", "month"]), on=["area", "month"])
+
+
 def share_by_wind_solar(flags: pd.DataFrame, mix: pd.DataFrame, bins: int = 10) -> pd.DataFrame:
     df = flags.merge(
         mix[["area", "timestamp", "wind_solar_share"]], on=["area", "timestamp"], how="inner"

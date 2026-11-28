@@ -9,7 +9,7 @@ import pandas as pd
 from italy_power import paths, storage
 from italy_power.metrics import evening_peak, gas_influence, hours, mix, prices, spread
 from italy_power.metrics.common import add_local_time
-from italy_power.metrics.gas_cost import gas_power_cost
+from italy_power.metrics.gas_cost import gas_power_cost, monthly_cost
 from italy_power.transform import tables
 from italy_power.transform.fuels import worldbank_monthly_eur
 
@@ -17,7 +17,8 @@ METRIC_TABLES: tuple[str, ...] = (
     "prices_hourly",
     "prices_15min",
     "mix_hourly",
-    "gas_cost_daily",
+    "gas_cost_monthly",
+    "gas_gap_monthly",
     "gas_influence_hourly",
     "gas_influence_15min",
     "gas_influence_sensitivity",
@@ -38,11 +39,12 @@ _FLAG_COLUMNS = [
     "weekend",
     "season",
     "price_eur_mwh",
-    "srmc_eur_mwh",
-    "gap_eur_mwh",
     "influenced",
     "gas_source",
 ]
+# Per-interval gas power cost and gap are not published: with per-day values a reader could
+# recover the restricted EEX gas and carbon prices. Only monthly aggregates are written; the
+# daily values stay in data/interim/ (inputs) for local analysis.
 
 
 def _metrics_dir() -> Path:
@@ -64,7 +66,9 @@ def build_metrics() -> dict[str, int]:
     quarter = prices.quarter_hour_prices(price_t, load_t)
     mix_h = mix.generation_mix(gen_t, load_t)
     cost = gas_power_cost(gas, carbon)
-    flags_h = gas_influence.flag_intervals(hourly, cost)[_FLAG_COLUMNS]
+    full_flags_h = gas_influence.flag_intervals(hourly, cost)
+    gap = gas_influence.gap_monthly(full_flags_h)
+    flags_h = full_flags_h[_FLAG_COLUMNS]
     flags_q = gas_influence.flag_intervals(quarter, cost)[_FLAG_COLUMNS]
     sens = gas_influence.sensitivity(
         hourly, gas, carbon, worldbank_monthly_eur(wb, fx), ["area", "month"]
@@ -92,7 +96,8 @@ def build_metrics() -> dict[str, int]:
         "prices_hourly": hourly,
         "prices_15min": quarter,
         "mix_hourly": mix_h,
-        "gas_cost_daily": cost,
+        "gas_cost_monthly": monthly_cost(cost),
+        "gas_gap_monthly": gap,
         "gas_influence_hourly": flags_h,
         "gas_influence_15min": flags_q,
         "gas_influence_sensitivity": sens,
@@ -106,4 +111,6 @@ def build_metrics() -> dict[str, int]:
     }
     for name, df in out.items():
         storage.write_parquet(df.reset_index(drop=True), _metrics_dir() / f"{name}.parquet")
+    # Daily gas power cost: local analysis only (git-ignored), never published.
+    storage.write_parquet(cost, paths.interim_dir() / "gas_cost_daily.parquet")
     return {name: len(df) for name, df in out.items()}

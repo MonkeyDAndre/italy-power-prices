@@ -31,5 +31,10 @@ its terms restrict systematic republication.
   replication report (later plan) states and explains the differences.
 - Gas and carbon prices are less granular than commercial data (monthly World Bank proxy, EEX
   auction price instead of futures). ADR 0002 describes the gas price rules.
+- Derived values can also reveal restricted inputs: a daily gas power cost is an invertible
+  formula of the day's gas and carbon prices. Published tables therefore carry the gas power
+  cost only as monthly means and its gap to the price only as monthly quantiles; daily values
+  stay in git-ignored `data/interim/` (data-sources.md, "Why only monthly gas-cost aggregates
+  are published").
 - The repository stays private and is shared by invitation only (design spec, section 9).
 - Revisit if GME or ICE publish terms that allow free automated reuse.

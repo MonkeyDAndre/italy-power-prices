@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from italy_power import config, paths, storage
 from italy_power.metrics import build
@@ -73,8 +74,21 @@ def test_build_metrics_writes_every_table() -> None:
     influence = build.read_metric("gas_influence_hourly")
     it = influence[influence["area"] == "IT"]
     assert it["influenced"].sum() == 12
-    cost = build.read_metric("gas_cost_daily")
-    assert set(cost.columns) == {"date", "srmc_eur_mwh", "gas_source"}  # no raw EEX values
+    # Only monthly gas-cost aggregates are published: per-day values would reveal EEX prices.
+    assert "srmc_eur_mwh" not in influence.columns
+    assert "gap_eur_mwh" not in influence.columns
+    assert {"influenced", "gas_source"} <= set(influence.columns)
+    assert "srmc_eur_mwh" not in build.read_metric("gas_influence_15min").columns
+    assert not (paths.processed_dir() / "metrics" / "gas_cost_daily.parquet").exists()
+    daily = pd.read_parquet(paths.interim_dir() / "gas_cost_daily.parquet")  # local only
+    assert list(daily.columns) == ["date", "srmc_eur_mwh", "gas_source"]
+    cost = build.read_metric("gas_cost_monthly")
+    assert list(cost.columns) == ["month", "srmc_eur_mwh", "gas_source", "days"]
+    assert cost["srmc_eur_mwh"].iloc[0] == pytest.approx(111.6)
+    gap = build.read_metric("gas_gap_monthly")
+    assert {"area", "month", "intervals", "q10", "q50", "q90"} <= set(gap.columns)
+    it_gap = gap[gap["area"] == "IT"].iloc[0]
+    assert it_gap["intervals"] == 24
 
 
 def test_dashboard_tables_have_expected_columns() -> None:

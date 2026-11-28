@@ -17,8 +17,11 @@ price. Licences, coverage, known data issues and excluded sources (GME, ICE Ende
 [`data-sources.md`](data-sources.md); the gas source priority is in
 [ADR 0002](adr/0002-gas-price-sources.md).
 
-EEX values are restricted: they stay in `data/interim/` (git-ignored). Committed tables contain
-only the derived gas power cost (`srmc_eur_mwh`), never the gas or carbon price itself.
+EEX values are restricted: they stay in `data/interim/` (git-ignored). Committed tables never
+contain the gas or carbon price, nor the daily or per-interval gas power cost, from which they
+could be recovered exactly: only its monthly mean (`gas_cost_monthly`) and monthly quantiles of
+the gap `price − SRMC` (`gas_gap_monthly`) are published (data-sources.md, "Why only monthly
+gas-cost aggregates are published").
 
 ## 2. Time handling
 
@@ -121,7 +124,8 @@ the day-ahead price is at or above the gas power cost of its local day:
 
 It is computed on hourly prices by default (comparable with Ember), and on 15-minute prices
 from 2025-10-01 for the Italian zones and Italy. Intervals are unweighted (each hour counts
-once). The gap `price − SRMC` is kept per interval for distributions.
+once). The gap `price − SRMC` is computed per interval but published only as monthly
+quantiles per area (`gas_gap_monthly`); the interval tables keep only the `influenced` flag.
 
 **Limitations**
 
@@ -146,8 +150,8 @@ once). The gap `price − SRMC` is kept per interval for distributions.
   has not yet published (in the 2026-11-28 run, November 2026). Compare scenarios only over
   months present in all of them.
 
-**Extensions available in the tables:** hour × month heatmap (`heatmap`), gap quantiles
-(`gap_quantiles`), share by wind + solar share bin (`share_by_wind_solar`), and the sensitivity
+**Extensions available in the tables:** hour × month heatmap (`heatmap`), monthly gap
+quantiles (`gap_quantiles`, table `gas_gap_monthly`), share by wind + solar share bin (`share_by_wind_solar`), and the sensitivity
 table `gas_influence_sensitivity` (efficiency 45 / 50 / 55 %, monthly-only gas) by area and
 month.
 
