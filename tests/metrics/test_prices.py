@@ -100,3 +100,27 @@ def test_price_features() -> None:
     assert out["zero_or_negative"] == 2
     assert out["negative"] == 1
     assert out["midday_price"] == pytest.approx(0.0)
+
+
+def test_quarter_hour_prices_zones_and_italy_from_15_minute_rows() -> None:
+    hourly = _frame(ZONES, PRICES, "price_eur_mwh", ts="2025-09-30 10:00", res=60)
+    quarter = _frame(
+        [*ZONES, "ES"],
+        [*PRICES, 70.0],
+        "price_eur_mwh",
+        ts="2025-10-01 10:00",
+        res=15,
+        periods=4,
+        freq="15min",
+    )
+    load = _frame(ZONES, LOADS, "load_mw", ts="2025-10-01 10:00", res=15, periods=4, freq="15min")
+    load = load[~((load["area"] == "IT_SARD") & (load["timestamp"].dt.minute == 45))]
+    out = prices.quarter_hour_prices(pd.concat([hourly, quarter]), load)
+    assert set(out["area"]) == {*ZONES, "IT"}  # no neighbours, no hourly rows
+    assert out["timestamp"].min() == pd.Timestamp("2025-10-01 10:00", tz="UTC")
+    zones = out[out["area"] != "IT"]
+    assert len(zones) == 7 * 4
+    assert zones["load_mw"].isna().sum() == 1  # zonal rows kept even without load
+    italy = out[out["area"] == "IT"].set_index("timestamp")
+    assert len(italy) == 3  # the quarter-hour without IT_SARD load is dropped
+    assert italy["price_eur_mwh"].iloc[0] == pytest.approx(np.dot(PRICES, LOADS) / sum(LOADS))

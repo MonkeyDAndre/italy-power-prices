@@ -14,6 +14,13 @@ def test_benchmarks_cover_spec_table() -> None:
     assert ids == ["R1", "R2", "R3", "R4", "R5", "R6a", "R6b", "R7", "R8", "R9a", "R9b"]
 
 
+def test_benchmark_notes_do_not_name_the_market_operator() -> None:
+    # Consistent with the methodology: "the Italian market operator", never "GME".
+    assert not [b.id for b in replication.BENCHMARKS if "GME" in b.note]
+    r1 = next(b for b in replication.BENCHMARKS if b.id == "R1")
+    assert "the Italian market operator's national price" in r1.note
+
+
 def test_spread_benchmark_match_and_not_available() -> None:
     days = pd.date_range("2024-01-01", "2024-12-31", freq="D")
     _write_metric(

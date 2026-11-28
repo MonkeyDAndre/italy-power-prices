@@ -38,7 +38,8 @@ BENCHMARKS: tuple[Benchmark, ...] = (
         "EUR/MWh",
         3,
         STORAGE_REPORT,
-        "Ember uses the GME national price; we use ENTSO-E zonal prices, load-weighted",
+        "Ember uses the Italian market operator's national price; "
+        "we use ENTSO-E zonal prices, load-weighted",
     ),
     Benchmark("R2", "Italy daily price spread, 2025", 48, "EUR/MWh", 3, STORAGE_REPORT, "as R1"),
     Benchmark("R3", "Italy midday price (11-14h), Sept 2025", 14, "EUR/MWh", 3, EER_2026, ""),

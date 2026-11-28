@@ -62,7 +62,8 @@ def evening_ramp(mix: pd.DataFrame) -> pd.DataFrame:
     for (area, day), g in df.groupby(["area", "local_date"]):
         trough = g[g["local_hour"].isin(TROUGH_HOURS)]
         peak = g[g["local_hour"].isin(PEAK_HOURS)]
-        if trough.empty or peak.empty:
+        # Skip days where either window has no net load at all (missing load or generation).
+        if trough["net_load_mw"].isna().all() or peak["net_load_mw"].isna().all():
             continue
         t = trough.loc[trough["net_load_mw"].idxmin()]
         p = peak.loc[peak["net_load_mw"].idxmax()]

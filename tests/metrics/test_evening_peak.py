@@ -71,3 +71,16 @@ def test_evening_summary_battery_share_uses_reported_days_only() -> None:
     out = evening_peak.evening_summary(daily, ["area"]).iloc[0]
     assert out["battery_share_of_demand"] == pytest.approx(90.0 / 7000.0)
     assert out["fossil_share_of_demand"] == pytest.approx(2000.0 / 10000.0)
+
+
+def test_evening_ramp_skips_day_with_all_nan_net_load_in_a_window() -> None:
+    good = _mix_day()
+    bad = _mix_day()
+    bad["timestamp"] = pd.date_range(
+        "2025-09-03 00:00", periods=24, freq="1h", tz="Europe/Rome"
+    ).tz_convert("UTC")
+    hour = bad["timestamp"].dt.tz_convert("Europe/Rome").dt.hour
+    bad.loc[hour.between(16, 22), "load_mw"] = float("nan")
+    ramp = evening_peak.evening_ramp(pd.concat([good, bad], ignore_index=True))
+    assert len(ramp) == 1
+    assert ramp["local_date"].iloc[0] == pd.Timestamp("2025-09-02")
