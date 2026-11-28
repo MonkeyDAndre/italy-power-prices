@@ -1,0 +1,1368 @@
+{
+  "generated_at": "2026-11-28T13:03:46+00:00",
+  "summary": {
+    "pass": 173,
+    "warn": 12,
+    "fail": 9
+  },
+  "results": [
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "ES",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "ES",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "ES",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "ES",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "ES",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "ES",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "FR",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "FR",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "FR",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "FR",
+      "status": "warn",
+      "detail": "96 of 56043 intervals missing (0.171%); worst: 2026-11-21: 96 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "FR",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "FR",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "DE_LU",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "DE_LU",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "DE_LU",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "DE_LU",
+      "status": "warn",
+      "detail": "96 of 56043 intervals missing (0.171%); worst: 2026-11-21: 96 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "DE_LU",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "DE_LU",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "AT",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "AT",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "AT",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "AT",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "AT",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "AT",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "CH",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "CH",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "CH",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "CH",
+      "status": "pass",
+      "detail": "0 of 27312 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "CH",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2026-11-04 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "CH",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "SI",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "SI",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "SI",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "SI",
+      "status": "pass",
+      "detail": "0 of 56043 intervals missing (0.000%)"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "SI",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "SI",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "day_ahead_prices",
+      "area": "GR",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "day_ahead_prices",
+      "area": "GR",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "day_ahead_prices",
+      "area": "GR",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "day_ahead_prices",
+      "area": "GR",
+      "status": "warn",
+      "detail": "96 of 56043 intervals missing (0.171%); worst: 2026-11-21: 96 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "day_ahead_prices",
+      "area": "GR",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2025-10-01 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "day_ahead_prices",
+      "area": "GR",
+      "status": "pass",
+      "detail": "0 values outside [-500.0, 5000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT_NORD",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT_CNOR",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT_CSUD",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT_SUD",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT_CALA",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT_SICI",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "IT_SARD",
+      "status": "warn",
+      "detail": "72 of 75768 intervals missing (0.095%); worst: 2026-11-28: 69 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "load",
+      "area": "ES",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "load",
+      "area": "ES",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "load",
+      "area": "ES",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "load",
+      "area": "ES",
+      "status": "warn",
+      "detail": "214 of 102048 intervals missing (0.210%); worst: 2025-04-29: 96 missing; 2026-11-28: 68 missing; 2025-04-28: 46 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "load",
+      "area": "ES",
+      "status": "pass",
+      "detail": "resolutions seen: [15] minutes; switches: none"
+    },
+    {
+      "check": "range",
+      "dataset": "load",
+      "area": "ES",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "fail",
+      "detail": "532532 of 1608578 intervals missing (33.106%); worst: Fossil Coal-derived gas generation 2026-10-25: 100 missing; Fossil Hard coal consumption 2025-10-26: 100 missing; Fossil Hard coal consumption 2026-10-25: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "fail",
+      "detail": "470554 of 1411037 intervals missing (33.348%); worst: Fossil Hard coal consumption 2025-10-26: 100 missing; Fossil Hard coal consumption 2026-10-25: 100 missing; Geothermal generation 2026-10-25: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "fail",
+      "detail": "423855 of 1131177 intervals missing (37.470%); worst: Fossil Hard coal generation 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing; Fossil Oil generation 2025-10-26: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "fail",
+      "detail": "459296 of 1324143 intervals missing (34.686%); worst: Geothermal generation 2026-10-25: 100 missing; Other renewable consumption 2025-10-26: 100 missing; Other renewable consumption 2026-10-25: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "fail",
+      "detail": "216141 of 1059958 intervals missing (20.391%); worst: Fossil Coal-derived gas generation 2026-10-25: 100 missing; Fossil Hard coal consumption 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "fail",
+      "detail": "218877 of 740745 intervals missing (29.548%); worst: Fossil Hard coal generation 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing; Fossil Oil generation 2025-10-26: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "fail",
+      "detail": "478930 of 1259667 intervals missing (38.020%); worst: Fossil Hard coal generation 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing; Geothermal generation 2026-10-25: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "fail",
+      "detail": "646221 of 1502724 intervals missing (43.003%); worst: Fossil Gas generation 2025-10-26: 100 missing; Fossil Gas generation 2026-10-25: 100 missing; Geothermal generation 2026-10-25: 100 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "resolutions seen: [15, 60] minutes; switches: 2024-12-31 -> 15 min"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "schema",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "pass",
+      "detail": "matches declared schema"
+    },
+    {
+      "check": "duplicates",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "pass",
+      "detail": "0 duplicated rows on ['timestamp', 'psr_type', 'direction']"
+    },
+    {
+      "check": "coverage",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "pass",
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+    },
+    {
+      "check": "completeness",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "fail",
+      "detail": "36874 of 2250912 intervals missing (1.638%); worst: Biomass generation 2025-04-29: 96 missing; Fossil Brown coal/Lignite generation 2025-04-29: 96 missing; Fossil Coal-derived gas generation 2025-04-29: 96 missing"
+    },
+    {
+      "check": "resolution",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "pass",
+      "detail": "resolutions seen: [15] minutes; switches: none"
+    },
+    {
+      "check": "range",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "pass",
+      "detail": "0 values outside [0.0, 80000.0]"
+    },
+    {
+      "check": "zonal_load_sum",
+      "dataset": "load",
+      "area": "IT",
+      "status": "pass",
+      "detail": "median relative gap between sum of zones and Italy: 0.00% over 25495 hours"
+    },
+    {
+      "check": "gas_cross_source",
+      "dataset": "gas",
+      "area": "eex_ngp",
+      "status": "pass",
+      "detail": "monthly gap vs World Bank: 2026-10: 0.7%"
+    }
+  ]
+}
