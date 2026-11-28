@@ -79,6 +79,18 @@ def test_resolution_reports_switch_date() -> None:
     assert "2025-10-01" in res.detail
 
 
+def test_resolution_of_long_generation_table_is_per_series() -> None:
+    hourly = _hourly("2025-06-01", "2025-06-02")
+    df = pd.concat(
+        [
+            hourly.assign(psr_type="Solar", direction="generation"),
+            hourly.assign(psr_type="Fossil Gas", direction="generation"),
+        ]
+    )
+    res = checks.check_resolution(df, "generation", "IT", ["psr_type", "direction"])[0]
+    assert "[60]" in res.detail
+
+
 def test_range_fails_outside_bounds() -> None:
     df = _hourly("2025-06-01", "2025-06-02")
     df.loc[3, "value"] = 9999.0

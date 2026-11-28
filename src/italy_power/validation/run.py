@@ -34,7 +34,7 @@ def validate_electricity(today: date) -> list[CheckResult]:
             results += checks.check_duplicates(df, ds.name, area, keys)
             results += checks.check_coverage(df, ds.name, area, config.START_DATE, today)
             results += checks.check_completeness(df, ds.name, area, groups)
-            results += checks.check_resolution(df, ds.name, area)
+            results += checks.check_resolution(df, ds.name, area, groups)
             results += checks.check_range(df, ds.name, area, low, high)
     zonal = pd.concat([storage.read_raw("entsoe", "load", z) for z in config.ITALIAN_ZONES])
     national = storage.read_raw("entsoe", "load", config.ITALY)

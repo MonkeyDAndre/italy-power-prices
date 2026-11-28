@@ -105,8 +105,15 @@ def check_completeness(
     return [CheckResult("completeness", dataset, area, status, detail)]
 
 
-def check_resolution(df: pd.DataFrame, dataset: str, area: str) -> list[CheckResult]:
-    with_res = add_resolution(df.assign(_g=0), ["_g"])
+def check_resolution(
+    df: pd.DataFrame, dataset: str, area: str, group_cols: list[str] | None = None
+) -> list[CheckResult]:
+    # Long tables with several series per timestamp (generation) must be measured per series,
+    # otherwise the spacing between rows of the same timestamp is 0 minutes.
+    if group_cols:
+        with_res = add_resolution(df, group_cols)
+    else:
+        with_res = add_resolution(df.assign(_g=0), ["_g"])
     day = with_res["timestamp"].dt.tz_convert(config.LOCAL_TZ).dt.date
     per_day = with_res.assign(day=day).groupby("day")["resolution_minutes"].min()
     changes = per_day[per_day.ne(per_day.shift())].iloc[1:]
