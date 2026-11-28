@@ -27,4 +27,4 @@ def panel(ids: list[str]) -> None:
             st.info("Replication report not available. Run `italy-power replicate`.")
             return
         table = pd.DataFrame(rows)[COLUMNS]
-        st.dataframe(table, hide_index=True, use_container_width=True)
+        st.dataframe(table, hide_index=True, width="stretch")

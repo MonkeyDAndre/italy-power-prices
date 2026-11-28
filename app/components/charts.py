@@ -8,7 +8,9 @@ import plotly.graph_objects as go
 from components import theme
 
 
-def finish(fig: go.Figure, title: str, subtitle: str, source: str) -> go.Figure:
+def finish(
+    fig: go.Figure, title: str, subtitle: str, source: str, hovermode: str = "x unified"
+) -> go.Figure:
     fig.update_layout(
         title={
             "text": f"<b>{title}</b><br><span style='font-size:13px;"
@@ -20,7 +22,7 @@ def finish(fig: go.Figure, title: str, subtitle: str, source: str) -> go.Figure:
         paper_bgcolor=theme.SURFACE,
         plot_bgcolor=theme.SURFACE,
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0, "title": None},
-        hovermode="x unified",
+        hovermode=hovermode,
         margin={"l": 10, "r": 10, "t": 90, "b": 70},
     )
     fig.update_xaxes(
@@ -100,8 +102,7 @@ def bars(  # noqa: PLR0917
         )
     fig.update_layout(barmode=barmode, bargap=0.25, bargroupgap=0.05)
     fig.update_yaxes(title=y_title)
-    fig.update_layout(hovermode="closest")
-    return finish(fig, title, subtitle, source)
+    return finish(fig, title, subtitle, source, hovermode="closest")
 
 
 def heatmap(  # noqa: PLR0917
@@ -126,5 +127,4 @@ def heatmap(  # noqa: PLR0917
             ygap=2,
         )
     )
-    fig.update_layout(hovermode="closest")
-    return finish(fig, title, subtitle, source)
+    return finish(fig, title, subtitle, source, hovermode="closest")

@@ -44,3 +44,11 @@ def test_heatmap_uses_sequential_scale() -> None:
     hm = pd.DataFrame([[0.1, 0.9], [0.5, 0.4]], index=["2026-01", "2026-02"], columns=[0, 1])
     fig = charts.heatmap(hm, "t", "s", "src", "Share")
     assert fig.data[0].colorscale[0][1].lower() == theme.SEQUENTIAL[0].lower()
+
+
+def test_hovermode_per_chart_type() -> None:
+    df = pd.DataFrame({"x": ["a", "b"], "y": [1.0, 2.0]})
+    assert charts.line(df, "x", "y", None, "t", "s", "src", "Y").layout.hovermode == "x unified"
+    assert charts.bars(df, "x", "y", None, "t", "s", "src", "Y").layout.hovermode == "closest"
+    hm = pd.DataFrame([[0.1, 0.9], [0.5, 0.4]], index=["a", "b"], columns=[0, 1])
+    assert charts.heatmap(hm, "t", "s", "src", "Share").layout.hovermode == "closest"
