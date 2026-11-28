@@ -46,6 +46,8 @@ Prices for the day after "today" appear as soon as the day-ahead auction results
 | `direction` | string | | `generation`, or `consumption` (for types that also report consumption, such as pumped storage). |
 | `mw` | float | MW | Average power over the interval. |
 
+A missing row means the type did not report in that interval; do not read it as zero without checking the area's coverage (see data-sources.md).
+
 ## Interim tables (not committed)
 
 ### `gas_daily` — daily TTF gas price (restricted values)

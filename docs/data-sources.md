@@ -36,8 +36,9 @@ Quality results quoted below come from `reports/quality.json` (run on 2026-11-28
 
 ### Known data issues
 
-Fetch result: 1,120 monthly files, 0 failures, 0 "no data" entries. Quality report of the
-final run: 173 pass, 12 warn, 9 fail (all 9 fails are the generation completeness check).
+Figures below are from the run of 2026-11-28. Fetch result: 1,120 monthly files, 0 failures,
+0 "no data" entries. Quality report of that run (after the generation completeness fix):
+191 pass, 21 warn, 0 fail.
 Non-pass results and decisions:
 
 | Result | Cause | Decision |
@@ -45,20 +46,19 @@ Non-pass results and decisions:
 | Prices FR, DE_LU, GR: 96 intervals missing on 2026-11-21 (0.17 %) | ENTSO-E has no day-ahead prices for that day for these areas | Real gap in the source; kept as a warning. Re-fetched on every run, so it will be filled if ENTSO-E publishes it later. |
 | Load, all Italian areas: 69 intervals missing on 2026-11-28 and 3 on 2024-12-31 | The 2026-11-28 gap is the partial current day; the 3 intervals on 2024-12-31 are the day the series switches to 15-minute values (cause not investigated further) | Expected; warning only. |
 | Load ES: 214 intervals missing (0.2 %), mostly 2025-04-28/29 and the partial current day | 28 April 2025 is the Iberian blackout; data were not published | Real event; warning only. |
-| Generation, every area: `completeness` is `fail` (20 to 43 % of series-intervals missing in Italian zones; 1.6 % for ES) | See below | Documented, not changed. |
+| Generation, every area: `completeness` is `warn` (0.16 to 0.20 % of intervals missing in Italian zones, 0.21 % for ES) | Mostly the partial current day (68 intervals on 2026-11-28) | Expected; warning only. |
 
-**Generation completeness (fail).** The check counts expected intervals for every production
-type and direction separately, for the whole period. ENTSO-E does not publish a value for every
-type in every interval: types are omitted when they did not operate or were not reported
-(for example pumped-storage generation and consumption, geothermal, energy storage, which
-only appears from 2025-01-01, and consumption series for coal, oil, solar and wind, which exist
-for a few weeks only). The common types that carry the analysis (biomass, fossil gas, hydro,
-solar, wind, other) are missing only about 0.1 to 0.2 % of intervals, almost all of it the
-partial current day. The 33 % failure rate therefore measures sparse reporting of minor
-series, not broken downloads. Changing this is a change of check logic (measure completeness at
-area level, with per-type reporting shares as information), not a threshold change, so it is
-**left for a follow-up** and the processed tables were built with `build --allow-fail`.
-Analyses must not treat a missing generation row as zero without checking the type.
+**Generation completeness.** ENTSO-E does not publish a value for every production type in
+every interval: types are omitted when they did not operate or were not reported (for example
+pumped-storage generation and consumption, geothermal, energy storage, which only appears from
+2025-01-01, and consumption series for coal, oil, solar and wind, which exist for a few weeks
+only). Completeness is therefore measured at area level: an interval counts as present when at
+least one production type reports. Per-series reporting shares are given as information
+(`type_coverage`; in the run of 2026-11-28 the 24 series of Italy range from 0.0 % for some
+consumption series to full coverage), and `categories_present` warns if Solar or Fossil Gas
+have no rows. The common types that carry the analysis are missing only about 0.1 to 0.2 % of
+intervals, almost all of it the partial current day. Analyses must not treat a missing
+generation row as zero without checking the type.
 
 **Other facts relevant to users**
 

@@ -17,3 +17,5 @@ All notable changes to this project are documented here. Format based on Keep a 
 ### Fixed
 - ENTSO-E generation: months where the API mixes tuple and plain column labels are normalised.
 - Resolution check for generation tables is computed per series.
+- Generation completeness is measured per area (an interval is present if any type reports);
+  per-type coverage and required categories are reported separately.

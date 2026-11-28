@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-28T13:03:46+00:00",
+  "generated_at": "2026-11-28T13:09:02+00:00",
   "summary": {
-    "pass": 173,
-    "warn": 12,
-    "fail": 9
+    "pass": 191,
+    "warn": 21,
+    "fail": 0
   },
   "results": [
     {
@@ -997,8 +997,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT",
-      "status": "fail",
-      "detail": "532532 of 1608578 intervals missing (33.106%); worst: Fossil Coal-derived gas generation 2026-10-25: 100 missing; Fossil Hard coal consumption 2025-10-26: 100 missing; Fossil Hard coal consumption 2026-10-25: 100 missing"
+      "status": "warn",
+      "detail": "124 of 75768 intervals missing (0.164%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "pass",
+      "detail": "24 series; lowest coverage: Wind Onshore consumption: 0.0%, Other consumption: 0.0%, Fossil Oil consumption: 0.4%, Fossil Hard coal consumption: 0.4%, Solar consumption: 2.2%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1039,8 +1053,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_NORD",
-      "status": "fail",
-      "detail": "470554 of 1411037 intervals missing (33.348%); worst: Fossil Hard coal consumption 2025-10-26: 100 missing; Fossil Hard coal consumption 2026-10-25: 100 missing; Geothermal generation 2026-10-25: 100 missing"
+      "status": "warn",
+      "detail": "124 of 75768 intervals missing (0.164%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "19 series; lowest coverage: Fossil Hard coal consumption: 2.3%, Other renewable generation: 10.9%, Waste generation: 12.1%, Other renewable consumption: 12.6%, Geothermal generation: 19.9%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT_NORD",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1081,8 +1109,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_CNOR",
-      "status": "fail",
-      "detail": "423855 of 1131177 intervals missing (37.470%); worst: Fossil Hard coal generation 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing; Fossil Oil generation 2025-10-26: 100 missing"
+      "status": "warn",
+      "detail": "124 of 75768 intervals missing (0.164%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "15 series; lowest coverage: Fossil Hard coal generation: 0.5%, Other renewable consumption: 5.6%, Fossil Oil generation: 11.2%, Waste generation: 12.1%, Other renewable generation: 17.8%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT_CNOR",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1123,8 +1165,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_CSUD",
-      "status": "fail",
-      "detail": "459296 of 1324143 intervals missing (34.686%); worst: Geothermal generation 2026-10-25: 100 missing; Other renewable consumption 2025-10-26: 100 missing; Other renewable consumption 2026-10-25: 100 missing"
+      "status": "warn",
+      "detail": "124 of 75768 intervals missing (0.164%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "20 series; lowest coverage: Fossil Oil consumption: 0.0%, Other consumption: 0.0%, Wind Onshore consumption: 0.1%, Other renewable consumption: 9.3%, Waste generation: 12.1%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT_CSUD",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1165,8 +1221,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_SUD",
-      "status": "fail",
-      "detail": "216141 of 1059958 intervals missing (20.391%); worst: Fossil Coal-derived gas generation 2026-10-25: 100 missing; Fossil Hard coal consumption 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing"
+      "status": "warn",
+      "detail": "148 of 75768 intervals missing (0.195%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-05-31: 24 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "15 series; lowest coverage: Solar consumption: 0.0%, Fossil Hard coal consumption: 4.9%, Waste generation: 11.1%, Geothermal generation: 19.9%, Fossil Coal-derived gas generation: 93.6%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT_SUD",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1207,8 +1277,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_CALA",
-      "status": "fail",
-      "detail": "218877 of 740745 intervals missing (29.548%); worst: Fossil Hard coal generation 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing; Fossil Oil generation 2025-10-26: 100 missing"
+      "status": "warn",
+      "detail": "124 of 75768 intervals missing (0.164%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "10 series; lowest coverage: Fossil Oil generation: 0.5%, Fossil Hard coal generation: 0.5%, Geothermal generation: 19.9%, Waste generation: 68.9%, Biomass generation: 100.0%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT_CALA",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1249,8 +1333,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_SICI",
-      "status": "fail",
-      "detail": "478930 of 1259667 intervals missing (38.020%); worst: Fossil Hard coal generation 2025-10-26: 100 missing; Fossil Hard coal generation 2026-10-25: 100 missing; Geothermal generation 2026-10-25: 100 missing"
+      "status": "warn",
+      "detail": "124 of 75768 intervals missing (0.164%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "19 series; lowest coverage: Other consumption: 0.0%, Fossil Coal-derived gas consumption: 0.0%, Fossil Hard coal generation: 0.5%, Waste generation: 0.5%, Other renewable consumption: 1.8%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT_SICI",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1291,8 +1389,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_SARD",
-      "status": "fail",
-      "detail": "646221 of 1502724 intervals missing (43.003%); worst: Fossil Gas generation 2025-10-26: 100 missing; Fossil Gas generation 2026-10-25: 100 missing; Geothermal generation 2026-10-25: 100 missing"
+      "status": "warn",
+      "detail": "124 of 75768 intervals missing (0.164%); worst: 2026-11-28: 68 missing; 2026-11-19: 53 missing; 2024-12-31: 3 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "22 series; lowest coverage: Other consumption: 0.0%, Wind Onshore consumption: 0.0%, Waste generation: 0.5%, Fossil Gas generation: 0.5%, Solar consumption: 2.2%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "IT_SARD",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
@@ -1333,8 +1445,22 @@
       "check": "completeness",
       "dataset": "generation",
       "area": "ES",
-      "status": "fail",
-      "detail": "36874 of 2250912 intervals missing (1.638%); worst: Biomass generation 2025-04-29: 96 missing; Fossil Brown coal/Lignite generation 2025-04-29: 96 missing; Fossil Coal-derived gas generation 2025-04-29: 96 missing"
+      "status": "warn",
+      "detail": "217 of 102048 intervals missing (0.213%); worst: 2025-04-29: 96 missing; 2026-11-28: 67 missing; 2025-04-28: 46 missing"
+    },
+    {
+      "check": "type_coverage",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "pass",
+      "detail": "23 series; lowest coverage: Energy storage consumption: 37.1%, Energy storage generation: 37.1%, Biomass generation: 100.0%, Fossil Gas generation: 100.0%, Nuclear generation: 100.0%"
+    },
+    {
+      "check": "categories_present",
+      "dataset": "generation",
+      "area": "ES",
+      "status": "pass",
+      "detail": "all required types: Solar, Fossil Gas"
     },
     {
       "check": "resolution",
