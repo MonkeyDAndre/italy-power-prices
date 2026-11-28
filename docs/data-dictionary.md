@@ -48,6 +48,105 @@ Prices for the day after "today" appear as soon as the day-ahead auction results
 
 A missing row means the type did not report in that interval; do not read it as zero without checking the area's coverage (see data-sources.md).
 
+## Metric tables (committed)
+
+Built by `italy-power metrics` from the processed and interim tables, one file each in
+`data/processed/metrics/<table>.parquet`. Definitions and formulas are in
+[`methodology.md`](methodology.md). Common derived columns: `local_date` (calendar day in
+Europe/Rome), `local_hour` (0–23, hour-beginning, Europe/Rome), `month` (first day of the local
+month), `weekend` (Saturday or Sunday), `season` (`winter` Dec–Feb, `spring`, `summer`,
+`autumn`). No table contains raw EEX gas or carbon prices; only the derived `srmc_eur_mwh`.
+
+### `prices_hourly` — hourly prices, all areas and Italy
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area` | string | | 7 Italian zones, `IT` (load-weighted national price) and 7 neighbours. |
+| `timestamp` | datetime64, UTC | | Start of the hour. |
+| `price_eur_mwh` | float | EUR/MWh | Day-ahead price; mean of the quarter-hours from the 15-minute switch. |
+| `load_mw` | float | MW | Hourly mean load; empty for areas without load data (FR, DE_LU, AT, CH, SI, GR). |
+
+### `prices_15min` — 15-minute prices, Italian areas
+
+Same columns as `prices_hourly`, native 15-minute intervals from 2025-10-01, Italian zones and
+`IT` only.
+
+### `mix_hourly` — hourly generation mix
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area` | string | | `IT`, the seven Italian zones, `ES`. |
+| `timestamp` | datetime64, UTC | | Start of the hour. |
+| `load_mw` | float | MW | Actual total load. |
+| `total_generation_mw` | float | MW | Sum of all generation types except storage (pumped storage, batteries). |
+| `solar_mw`, `wind_mw`, `renewable_mw`, `gas_mw`, `fossil_mw` | float | MW | Generation by category (methodology §4). |
+| `battery_mw` | float | MW | `Energy storage` discharge; 0 where not reported (published from 2025). |
+| `battery_charge_mw` | float | MW | `Energy storage` charging (consumption direction); 0 where not reported. |
+| `solar_share`, `wind_solar_share`, `renewable_share`, `gas_share`, `fossil_share` | float | 0–1 | Category / total generation; empty if total generation is 0. |
+
+### `gas_cost_daily` — daily gas power cost
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `date` | datetime64 | | Calendar day. |
+| `srmc_eur_mwh` | float | EUR/MWh | `gas / 0.5 + 0.37 × EUA + 2` (derived; inputs not published). |
+| `gas_source` | string | | `eex_ngp` or `worldbank_monthly` (gas price used that day). |
+
+### `gas_influence_hourly`, `gas_influence_15min` — interval flags
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area`, `timestamp` | | | As in the price tables (15-minute table: Italian areas from 2025-10-01). |
+| `local_date`, `local_hour`, `month`, `weekend`, `season` | | | Local-time columns (see above). |
+| `price_eur_mwh` | float | EUR/MWh | Day-ahead price of the interval. |
+| `srmc_eur_mwh` | float | EUR/MWh | Gas power cost of the local day. |
+| `gap_eur_mwh` | float | EUR/MWh | `price − srmc`. |
+| `influenced` | bool | | `price ≥ srmc`. |
+| `gas_source` | string | | Gas price source of that day. |
+
+Days without a gas power cost (the current day) are absent.
+
+### `gas_influence_sensitivity` — gas influence under alternative assumptions
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `scenario` | string | | `efficiency_45`, `efficiency_50`, `efficiency_55` (blended gas price), `monthly_gas_only` (World Bank monthly price every day, 50 %). |
+| `area` | string | | All price areas. |
+| `month` | datetime64 | | First day of the local month. |
+| `intervals` | int | | Hourly intervals counted. |
+| `influenced_share` | float | 0–1 | Share of intervals with price ≥ gas power cost. |
+
+`monthly_gas_only` has no rows for months the World Bank has not yet published.
+
+### `daily_spread` — daily spread and battery arbitrage
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area` | string | | All price areas. |
+| `local_date`, `month` | datetime64 | | Local day and month. |
+| `hours` | int | | Hourly prices in the day (days with fewer than 20 are skipped). |
+| `spread_eur_mwh` | float | EUR/MWh | Mean of the 7 highest minus mean of the 7 lowest hourly prices. |
+| `arbitrage_2h_eur_mw`, `arbitrage_4h_eur_mw` | float | EUR per MW per day | `0.85 × Σ top d − Σ bottom d` hourly prices; upper bound, perfect foresight. |
+| `solar_share_daily` | float | 0–1 | Daily solar / total generation; empty for areas without generation data. |
+
+### `evening_peak_daily` — the 19–20h hour of each day
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area` | string | | `IT`, the seven Italian zones, `ES`. |
+| `local_date`, `month` | datetime64 | | Local day and month. |
+| `load_mw`, `fossil_mw`, `battery_mw` | float | MW | Values in local hour 19. Period shares are ratios of sums. |
+
+### `evening_ramp_daily` — evening net-load ramp
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area` | string | | `IT`, the seven Italian zones, `ES`. |
+| `local_date` | datetime64 | | Local day. |
+| `trough_mw` | float | MW | Minimum net load (load − solar − wind) in local hours 10–16. |
+| `peak_mw` | float | MW | Maximum net load in local hours 16–22. |
+| `ramp_mw_per_hour` | float | MW/h | `(peak − trough) / hours between them` (at least 1). |
+
 ## Interim tables (not committed)
 
 ### `gas_daily` — daily TTF gas price (restricted values)
@@ -96,5 +195,5 @@ analyses. Differences are expected and are stated in the methodology.
   market auctions (auction days only, carried forward in between). Ember uses front-December
   futures. The auction price is usually close but not identical; expect small differences in the
   gas power cost.
-- **Gas power cost.** Built from the above in Plan 2 (`gas_price / 0.5 + 0.37 x carbon_price + 2`);
-  only the derived cost, not its restricted inputs, is published.
+- **Gas power cost.** Built from the above (`gas_price / 0.5 + 0.37 x carbon_price + 2`);
+  only the derived cost, not its restricted inputs, is published (`gas_cost_daily`).

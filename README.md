@@ -37,7 +37,7 @@ in [`docs/adr/`](docs/adr/). Contains data from the ENTSO-E Transparency Platfor
     uv run italy-power fetch      # download raw data (first ENTSO-E run: long, resumable)
     uv run italy-power validate   # run quality checks, write reports/quality.json
     uv run italy-power build      # write processed tables to data/processed/
-    uv run italy-power all        # the three steps in order
+    uv run italy-power all        # the steps above, then metrics and replicate
 
 `uv run italy-power ...` is the normal form on most machines. Where launcher executables are
 blocked (some Windows setups), run the module instead:
@@ -49,6 +49,18 @@ blocked (some Windows setups), run the module instead:
 `fetch` is resumable (finished monthly files are skipped). `build` skips datasets with a failed
 check unless `--allow-fail` is given; see the known issue about generation completeness in
 `docs/data-sources.md`.
+
+## Metrics and replication
+
+    uv run italy-power metrics     # write metric tables to data/processed/metrics/
+    uv run italy-power replicate   # compare with published figures, write reports/replication.json
+
+Every metric is defined, with formulas and limitations, in
+[`docs/methodology.md`](docs/methodology.md). The replication report
+[`reports/replication.json`](reports/replication.json) compares our values with eleven figures
+published by Ember; the methodology explains each result. In the run of 2026-11-28, 10 of 11
+figures match within the stated tolerance; the one deviation (an Italian midday price) is
+investigated there.
 
 ## Data quality
 

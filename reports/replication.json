@@ -1,0 +1,137 @@
+{
+  "generated_at": "2026-11-28T13:21:07+00:00",
+  "results": [
+    {
+      "id": "R1",
+      "description": "Italy daily price spread, 2024",
+      "ember_value": 46,
+      "unit": "EUR/MWh",
+      "tolerance": 3,
+      "source": "Ember, Energy storage can help cut Italy's power prices (2026-11-26)",
+      "note": "Ember uses the GME national price; we use ENTSO-E zonal prices, load-weighted",
+      "our_value": 45.711,
+      "difference": -0.289,
+      "status": "match"
+    },
+    {
+      "id": "R2",
+      "description": "Italy daily price spread, 2025",
+      "ember_value": 48,
+      "unit": "EUR/MWh",
+      "tolerance": 3,
+      "source": "Ember, Energy storage can help cut Italy's power prices (2026-11-26)",
+      "note": "as R1",
+      "our_value": 47.746,
+      "difference": -0.254,
+      "status": "match"
+    },
+    {
+      "id": "R3",
+      "description": "Italy midday price (11-14h), Sept 2025",
+      "ember_value": 14,
+      "unit": "EUR/MWh",
+      "tolerance": 3,
+      "source": "Ember, European Electricity Review 2026, chapter 2",
+      "note": "",
+      "our_value": 85.615,
+      "difference": 71.615,
+      "status": "deviation"
+    },
+    {
+      "id": "R4",
+      "description": "Italy fossil share of evening-peak demand (19-20h), Sept 2025",
+      "ember_value": 52,
+      "unit": "%",
+      "tolerance": 5,
+      "source": "Ember, European Electricity Review 2026, chapter 2",
+      "note": "share of demand assumed",
+      "our_value": 48.525,
+      "difference": -3.475,
+      "status": "match"
+    },
+    {
+      "id": "R5",
+      "description": "Italy battery discharge at evening peak (19-20h), Sept 2025",
+      "ember_value": 1.1,
+      "unit": "GW",
+      "tolerance": 0.3,
+      "source": "Ember, European Electricity Review 2026, chapter 2",
+      "note": "",
+      "our_value": 1.236,
+      "difference": 0.136,
+      "status": "match"
+    },
+    {
+      "id": "R6a",
+      "description": "Italy battery share of evening-peak demand, H1 2025",
+      "ember_value": 1.3,
+      "unit": "%",
+      "tolerance": 0.5,
+      "source": "Ember, Energy storage can help cut Italy's power prices (2026-11-26)",
+      "note": "evening peak taken as 19-20h",
+      "our_value": 1.365,
+      "difference": 0.065,
+      "status": "match"
+    },
+    {
+      "id": "R6b",
+      "description": "Italy battery share of evening-peak demand, H1 2026",
+      "ember_value": 2.8,
+      "unit": "%",
+      "tolerance": 0.5,
+      "source": "Ember, Energy storage can help cut Italy's power prices (2026-11-26)",
+      "note": "evening peak taken as 19-20h",
+      "our_value": 2.946,
+      "difference": 0.146,
+      "status": "match"
+    },
+    {
+      "id": "R7",
+      "description": "Italy average price, March 2026",
+      "ember_value": 143,
+      "unit": "EUR/MWh",
+      "tolerance": 3,
+      "source": "Ember, Renewables shield Spanish consumers from elevated gas prices (2026-06-16)",
+      "note": "",
+      "our_value": 145.219,
+      "difference": 2.219,
+      "status": "match"
+    },
+    {
+      "id": "R8",
+      "description": "Spain average price, March 2026",
+      "ember_value": 42,
+      "unit": "EUR/MWh",
+      "tolerance": 3,
+      "source": "Ember, Renewables shield Spanish consumers from elevated gas prices (2026-06-16)",
+      "note": "",
+      "our_value": 44.887,
+      "difference": 2.887,
+      "status": "match"
+    },
+    {
+      "id": "R9a",
+      "description": "Italy gas-influenced hours, Jan-May 2026",
+      "ember_value": 75,
+      "unit": "%",
+      "tolerance": 10,
+      "source": "Ember, Renewables shield Spanish consumers from elevated gas prices (2026-06-16)",
+      "note": "Ember uses national gas hubs and daily prices; we use TTF (daily from EEX NGP where collected, otherwise World Bank monthly)",
+      "our_value": 76.815,
+      "difference": 1.815,
+      "status": "match"
+    },
+    {
+      "id": "R9b",
+      "description": "Spain gas-influenced hours, Jan-May 2026",
+      "ember_value": 9,
+      "unit": "%",
+      "tolerance": 10,
+      "source": "Ember, Renewables shield Spanish consumers from elevated gas prices (2026-06-16)",
+      "note": "as R9a",
+      "our_value": 8.142,
+      "difference": -0.858,
+      "status": "match"
+    }
+  ]
+}
