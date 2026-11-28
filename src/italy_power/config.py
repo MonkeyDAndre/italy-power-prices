@@ -67,3 +67,14 @@ ZONAL_LOAD_TOLERANCE = 0.03  # median relative gap between sum of zones and Ital
 GAS_CROSS_CHECK_TOLERANCE = 0.10  # relative gap between monthly averages of two gas sources
 
 MWH_PER_MMBTU = 0.293071
+
+# Generation types every area is expected to report each month (check_main_type_coverage).
+MAIN_GENERATION_TYPES: tuple[str, ...] = ("Solar", "Fossil Gas", "Wind Onshore")
+MAIN_TYPE_MIN_COVERAGE = 0.95  # share of the month's area timestamps a main type must cover
+# Local hours (inclusive) over which a type's coverage is measured; other types use all hours.
+# Some areas (e.g. IT_SARD) omit zero-valued night-time solar points, so solar counts at midday.
+MAIN_TYPE_HOURS: dict[str, tuple[int, int]] = {"Solar": (10, 15)}
+# (area, production type) pairs exempt from the main-type check, with the documented reason.
+MAIN_TYPE_EXEMPTIONS: dict[tuple[str, str], str] = {
+    ("IT_SARD", "Fossil Gas"): "Sardinia has almost no gas-fired plants",
+}

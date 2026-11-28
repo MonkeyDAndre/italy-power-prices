@@ -71,3 +71,16 @@ def test_validate_generation_completeness_is_area_level() -> None:
     gen = {r.check: r for r in results if r.dataset == "generation" and r.area == "IT"}
     assert gen["completeness"].status == "pass"
     assert "type_coverage" in gen
+
+
+def test_validate_generation_runs_main_type_coverage() -> None:
+    ts = pd.date_range(
+        "2024-01-01", "2024-02-01", freq="1h", tz="Europe/Rome", inclusive="left"
+    ).tz_convert("UTC")
+    df = pd.DataFrame({"timestamp": ts, "psr_type": "Solar", "value": 5.0}).assign(
+        direction="generation", area="IT"
+    )
+    storage.write_parquet(df, storage.raw_path("entsoe", "generation", "IT", date(2024, 1, 1)))
+    results = run.validate_electricity(today=date(2024, 1, 31))
+    gen = {r.check: r for r in results if r.dataset == "generation" and r.area == "IT"}
+    assert gen["main_type_coverage"].status == "pass"

@@ -149,3 +149,71 @@ def test_check_categories_present() -> None:
     both = pd.concat([no_solar, _gen_series("Solar", [0, 1])])
     [res] = checks.check_categories_present(both, "generation", "IT")
     assert res.status == "pass"
+
+
+def _gen_months(area: str, types: tuple[str, ...], months: list[str]) -> pd.DataFrame:
+    frames = []
+    for m in months:
+        start = pd.Timestamp(m)
+        ts = pd.date_range(
+            start, start + pd.offsets.MonthBegin(1), freq="1h", tz="Europe/Rome", inclusive="left"
+        ).tz_convert("UTC")
+        frames += [
+            pd.DataFrame({"timestamp": ts, "psr_type": t, "direction": "generation", "value": 1.0})
+            for t in types
+        ]
+    return pd.concat(frames, ignore_index=True).assign(area=area)
+
+
+MAIN = ("Solar", "Fossil Gas", "Wind Onshore")
+
+
+def test_main_type_coverage_warns_on_month_without_solar() -> None:
+    df = pd.concat(
+        [
+            _gen_months("IT_SUD", MAIN, ["2024-04-01", "2024-06-01"]),
+            _gen_months("IT_SUD", ("Fossil Gas", "Wind Onshore", "Biomass"), ["2024-05-01"]),
+        ]
+    )
+    [res] = checks.check_main_type_coverage(df, "generation", "IT_SUD", {})
+    assert res.check == "main_type_coverage"
+    assert res.status == "warn"
+    assert "2024-05" in res.detail
+    assert "Solar" in res.detail
+    assert "2024-04" not in res.detail
+
+
+def test_main_type_coverage_warns_on_partial_month() -> None:
+    df = _gen_months("IT_NORD", MAIN, ["2024-04-01", "2024-05-01"])
+    may_solar = (df["psr_type"] == "Solar") & (
+        df["timestamp"] >= pd.Timestamp("2024-05-20", tz="UTC")
+    )
+    [res] = checks.check_main_type_coverage(df[~may_solar], "generation", "IT_NORD", {})
+    assert res.status == "warn"
+    assert "2024-05" in res.detail
+
+
+def test_main_type_coverage_passes_for_exempted_pair_and_rare_types() -> None:
+    # Gas never reported in Sardinia (exempted); wind reported in only 1 of 3 months (not main).
+    df = pd.concat(
+        [
+            _gen_months("IT_SARD", ("Solar",), ["2024-04-01", "2024-05-01", "2024-06-01"]),
+            _gen_months("IT_SARD", ("Fossil Gas", "Wind Onshore"), ["2024-04-01"]),
+        ]
+    )
+    exemptions = {("IT_SARD", "Fossil Gas"): "Sardinia has almost no gas-fired plants"}
+    [res] = checks.check_main_type_coverage(df, "generation", "IT_SARD", exemptions)
+    assert res.status == "pass"
+    assert "Fossil Gas" in res.detail  # exemption is named in the detail
+
+
+def test_main_type_coverage_ignores_solar_missing_at_night() -> None:
+    # Some areas omit zero-valued night-time solar points: only midday hours count for Solar.
+    df = _gen_months("IT_SARD", MAIN, ["2024-02-01", "2024-03-01"])
+    hour = df["timestamp"].dt.tz_convert("Europe/Rome").dt.hour
+    night_solar = (df["psr_type"] == "Solar") & ((hour < 7) | (hour > 17))
+    [res] = checks.check_main_type_coverage(df[~night_solar], "generation", "IT_SARD", {})
+    assert res.status == "pass"
+    midday_gap = night_solar | ((df["psr_type"] == "Solar") & (hour == 12))
+    [res] = checks.check_main_type_coverage(df[~midday_gap], "generation", "IT_SARD", {})
+    assert res.status == "warn"

@@ -56,7 +56,15 @@ only). Completeness is therefore measured at area level: an interval counts as p
 least one production type reports. Per-series reporting shares are given as information
 (`type_coverage`; in the run of 2026-11-28 the 24 series of Italy range from 0.0 % for some
 consumption series to full coverage), and `categories_present` warns if Solar or Fossil Gas
-have no rows. The common types that carry the analysis are missing only about 0.1 to 0.2 % of
+have no rows. `main_type_coverage` warns, per local month, when Solar, Fossil Gas or Wind
+Onshore (each one only where the area reports it in at least half of its months) is absent or
+covers less than 95 % of the month's area timestamps; solar is measured over local hours
+10–15 only, because some areas (IT_SARD) omit zero-valued night-time points. IT_SARD / Fossil
+Gas is exempt (Sardinia has almost no gas-fired plants; `config.MAIN_TYPE_EXEMPTIONS`). The
+check was added after the IT_SUD file for 2024-05 was found to hold Biomass only (720 rows; an incomplete
+ENTSO-E response, cause unknown): the file was deleted and re-fetched on 2026-11-28 and now holds the usual
+12 production types; a scan of every raw generation file found no other month with far fewer
+types than its area's median. The common types that carry the analysis are missing only about 0.1 to 0.2 % of
 intervals, almost all of it the partial current day. Analyses must not treat a missing
 generation row as zero without checking the type.
 

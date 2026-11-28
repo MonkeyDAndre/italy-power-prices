@@ -40,6 +40,9 @@ def validate_electricity(today: date) -> list[CheckResult]:
                 results += checks.check_completeness(area_ts, ds.name, area)
                 results += checks.check_type_coverage(df, ds.name, area)
                 results += checks.check_categories_present(df, ds.name, area)
+                results += checks.check_main_type_coverage(
+                    df, ds.name, area, config.MAIN_TYPE_EXEMPTIONS
+                )
             else:
                 results += checks.check_completeness(df, ds.name, area)
             results += checks.check_resolution(df, ds.name, area, groups)

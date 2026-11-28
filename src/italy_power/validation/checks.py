@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from typing import Literal
@@ -136,6 +137,57 @@ def check_categories_present(
             f"all required types: {', '.join(required)}",
         )
     ]
+
+
+def check_main_type_coverage(
+    df: pd.DataFrame,
+    dataset: str,
+    area: str,
+    exemptions: Mapping[tuple[str, str], str],
+    *,
+    main_types: tuple[str, ...] = config.MAIN_GENERATION_TYPES,
+    min_coverage: float = config.MAIN_TYPE_MIN_COVERAGE,
+    type_hours: Mapping[str, tuple[int, int]] = config.MAIN_TYPE_HOURS,
+) -> list[CheckResult]:
+    """Warn when a main production type is missing from, or sparse in, a local month.
+
+    A type counts as main for the area when it is reported in at least half of the area's
+    months; exempted (area, type) pairs are skipped. Coverage is the share of the month's
+    area timestamps (any type) at which the type reports, restricted to the local hours in
+    `type_hours` for types that may legitimately omit points outside them (night-time solar).
+    """
+    gen = df[df["direction"] == "generation"] if "direction" in df.columns else df
+    local = gen["timestamp"].dt.tz_convert(config.LOCAL_TZ)
+    work = gen.assign(month=local.dt.strftime("%Y-%m"), hour=local.dt.hour)
+    area_ts = work.groupby("month")["timestamp"].nunique()
+    problems: list[str] = []
+    checked: list[str] = []
+    skipped = [t for t in main_types if (area, t) in exemptions]
+    for t in main_types:
+        if t in skipped:
+            continue
+        counts = work[work["psr_type"] == t].groupby("month")["timestamp"].nunique()
+        if len(counts) * 2 < len(area_ts):
+            continue
+        checked.append(t)
+        denominator = area_ts
+        if t in type_hours:
+            low, high = type_hours[t]
+            window = work[work["hour"].between(low, high)]
+            denominator = window.groupby("month")["timestamp"].nunique()
+            counts = window[window["psr_type"] == t].groupby("month")["timestamp"].nunique()
+        coverage = (counts.reindex(denominator.index).fillna(0) / denominator).sort_index()
+        problems += [f"{t} {m}: {c:.1%}" for m, c in coverage.items() if c < min_coverage]
+    exempt = "; ".join(f"{t} exempt ({exemptions[area, t]})" for t in skipped)
+    if problems:
+        detail = f"main types below {min_coverage:.0%} of the month: " + ", ".join(problems)
+        status: Status = "warn"
+    else:
+        detail = f"main types fully covered every month: {', '.join(checked) or 'none'}"
+        status = "pass"
+    if exempt:
+        detail += f"; {exempt}"
+    return [CheckResult("main_type_coverage", dataset, area, status, detail)]
 
 
 def check_resolution(
