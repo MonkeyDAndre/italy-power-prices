@@ -143,26 +143,31 @@ def fetch_all(
     # several threads: requests sessions handle concurrent GETs.
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         futures = {pool.submit(fetch_month, client, *job): job for job in jobs}
-        for future in as_completed(futures):
-            name, area, month = futures[future]
-            key = f"{name}/{area}/{month:%Y-%m}"
-            entry: dict[str, object] = {
-                "source": SOURCE,
-                "dataset": name,
-                "area": area,
-                "month": f"{month:%Y-%m}",
-            }
-            try:
-                df = future.result()
-            except Exception as exc:
-                summary.failed.append(key)
-                storage.log_fetch({**entry, "status": "error", "detail": _redact(repr(exc))})
-                continue
-            if df is None or df.empty:
-                summary.no_data += 1
-                storage.log_fetch({**entry, "status": "no_data"})
-                continue
-            storage.write_parquet(df, storage.raw_path(SOURCE, name, area, month))
-            summary.fetched += 1
-            storage.log_fetch({**entry, "status": "ok", "rows": len(df)})
+        try:
+            for future in as_completed(futures):
+                name, area, month = futures.pop(future)
+                key = f"{name}/{area}/{month:%Y-%m}"
+                entry: dict[str, object] = {
+                    "source": SOURCE,
+                    "dataset": name,
+                    "area": area,
+                    "month": f"{month:%Y-%m}",
+                }
+                try:
+                    df = future.result()
+                except Exception as exc:
+                    summary.failed.append(key)
+                    storage.log_fetch({**entry, "status": "error", "detail": _redact(repr(exc))})
+                    continue
+                if df is None or df.empty:
+                    summary.no_data += 1
+                    storage.log_fetch({**entry, "status": "no_data"})
+                    continue
+                storage.write_parquet(df, storage.raw_path(SOURCE, name, area, month))
+                summary.fetched += 1
+                storage.log_fetch({**entry, "status": "ok", "rows": len(df)})
+        except BaseException:
+            # Ctrl+C or a fatal error: drop queued jobs instead of running them to the end.
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
     return summary

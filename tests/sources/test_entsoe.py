@@ -156,3 +156,23 @@ def test_fetch_all_concurrent_records_failures() -> None:
     )
     assert sorted(summary.failed) == ["load/IT_SUD/2024-01"]
     assert summary.fetched == 1
+    lines = (paths.raw_dir() / "fetch_log.jsonl").read_text(encoding="utf-8").splitlines()
+    errors = [json.loads(x) for x in lines if json.loads(x)["status"] == "error"]
+    assert [e["area"] for e in errors] == ["IT_SUD"]
+    assert storage.raw_path("entsoe", "load", "IT_SICI", date(2024, 1, 1)).exists()
+
+
+def test_fetch_all_interrupt_cancels_pending_jobs() -> None:
+    datasets = (config.EntsoeDataset("load", ("IT_SUD",)),)
+
+    class Interrupted(FakeClient):
+        def query_load(self, country_code, start, end):
+            super()._check("load", country_code)
+            raise KeyboardInterrupt
+
+    client = Interrupted()
+    with pytest.raises(KeyboardInterrupt):
+        entsoe.fetch_all(
+            client, date(2026, 1, 20), datasets=datasets, start=date(2024, 1, 1), workers=1
+        )
+    assert len(client.calls) < 10  # 25 months queued; the rest were cancelled
