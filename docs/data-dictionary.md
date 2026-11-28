@@ -155,7 +155,7 @@ Days without a gas power cost (the current day) are absent.
 | `window` | string | | `gas_peak`, `solar` or `other` (fixed local-hour windows). |
 | `intervals` | int | | Hourly intervals in the group. |
 | `price_eur_mwh` | float | EUR/MWh | Mean price. |
-| `zero_or_negative` | float | | Share of intervals with price <= 0. |
+| `zero_or_negative` | int | | Count of intervals with price <= 0. |
 
 ### `mix_classes_monthly` — prices by generation-mix class
 
@@ -181,6 +181,8 @@ Days without a gas power cost (the current day) are absent.
 |---|---|---|---|
 | `area`, `year`, `season`, `local_hour` | | | Group keys (local hour 0–23). |
 | `load_mw`, `solar_mw`, `wind_mw`, `gas_mw`, `fossil_mw`, `battery_mw`, `battery_charge_mw` | float | MW | Mean over the group; battery columns NaN where not reported. |
+
+Battery shares of demand in evening summaries use as denominator only the load of hours where battery data is reported (fossil share uses all hours); windows with no battery data are NaN / not available.
 
 ## Interim tables (not committed)
 

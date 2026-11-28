@@ -29,15 +29,21 @@ def evening_peak_daily(mix: pd.DataFrame) -> pd.DataFrame:
 
 
 def evening_summary(daily: pd.DataFrame, by: list[str]) -> pd.DataFrame:
+    daily = daily.assign(
+        battery_load=daily["load_mw"].where(daily["battery_mw"].notna()),
+    )
     agg = daily.groupby(by, as_index=False).agg(
         days=("local_date", "nunique"),
         load=("load_mw", "sum"),
         fossil=("fossil_mw", "sum"),
         battery=("battery_mw", "sum"),
+        battery_load=("battery_load", "sum"),
         battery_mean=("battery_mw", "mean"),
     )
     agg["fossil_share_of_demand"] = agg["fossil"] / agg["load"]
-    agg["battery_share_of_demand"] = agg["battery"] / agg["load"]
+    agg["battery_share_of_demand"] = agg["battery"] / agg["battery_load"].where(
+        agg["battery_load"] > 0
+    )
     agg["battery_gw"] = agg["battery_mean"] / 1000
     no_battery = agg["battery_mean"].isna()
     agg.loc[no_battery, ["battery_share_of_demand", "battery_gw"]] = float("nan")

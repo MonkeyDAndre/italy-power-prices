@@ -58,3 +58,25 @@ def test_run_replication_writes_report() -> None:
     assert rows["R3"]["status"] == "not_available"
     payload = json.loads((paths.reports_dir() / "replication.json").read_text(encoding="utf-8"))
     assert len(payload["results"]) == 11
+
+
+def test_battery_nan_window_is_not_available_and_json_valid() -> None:
+    days = pd.date_range("2025-01-01", "2025-06-30", freq="D")
+    _write_metric(
+        "evening_peak_daily",
+        pd.DataFrame(
+            {
+                "area": "IT",
+                "local_date": days,
+                "month": days.to_period("M").to_timestamp(),
+                "load_mw": 1000.0,
+                "fossil_mw": 500.0,
+                "battery_mw": float("nan"),
+            }
+        ),
+    )
+    assert replication.compute("R6a") is None
+    rows = {r["id"]: r for r in replication.run_replication()}
+    assert rows["R6a"]["status"] == "not_available"
+    text = (paths.reports_dir() / "replication.json").read_text(encoding="utf-8")
+    json.loads(text, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))

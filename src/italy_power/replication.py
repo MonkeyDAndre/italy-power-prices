@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -133,7 +134,8 @@ def _evening(start: str, end: str, column: str, scale: float) -> float | None:
     d = _between(d[d["area"] == "IT"], "local_date", start, end)
     if d.empty:
         return None
-    return float(evening_peak.evening_summary(d, ["area"])[column].iloc[0] * scale)
+    value = float(evening_peak.evening_summary(d, ["area"])[column].iloc[0] * scale)
+    return None if math.isnan(value) else value
 
 
 def _average(area: str, start: str, end: str) -> float | None:
@@ -180,7 +182,8 @@ def run_replication() -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for b in BENCHMARKS:
         value = compute(b.id)
-        if value is None:
+        if value is None or math.isnan(value):
+            value = None
             status, diff = "not_available", None
         else:
             diff = round(value - b.ember_value, 3)

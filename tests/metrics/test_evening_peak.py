@@ -56,3 +56,18 @@ def test_evening_summary_battery_nan_when_not_reported() -> None:
     assert pd.isna(out["battery_share_of_demand"])
     assert pd.isna(out["battery_gw"])
     assert out["fossil_share_of_demand"] == pytest.approx(0.52)
+
+
+def test_evening_summary_battery_share_uses_reported_days_only() -> None:
+    daily = pd.DataFrame(
+        {
+            "area": "IT",
+            "local_date": pd.to_datetime(["2025-01-01", "2025-01-02", "2025-01-03", "2025-01-04"]),
+            "load_mw": [1000.0, 2000.0, 3000.0, 4000.0],
+            "fossil_mw": [500.0] * 4,
+            "battery_mw": [float("nan"), float("nan"), 30.0, 60.0],
+        }
+    )
+    out = evening_peak.evening_summary(daily, ["area"]).iloc[0]
+    assert out["battery_share_of_demand"] == pytest.approx(90.0 / 7000.0)
+    assert out["fossil_share_of_demand"] == pytest.approx(2000.0 / 10000.0)
