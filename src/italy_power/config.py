@@ -33,6 +33,10 @@ ENTSOE_DATASETS: tuple[EntsoeDataset, ...] = (
     EntsoeDataset("generation", (ITALY, *ITALIAN_ZONES, "ES")),
 )
 
+# ENTSO-E limit is 400 requests/min per token; 6 workers at ~13 s per call is about
+# 30 requests/min.
+ENTSOE_WORKERS = 6
+
 # Source URLs. The World Bank file name carries a document id that may change when the
 # Pink Sheet is republished; the connector fails loudly if the download is not an XLSX.
 WORLD_BANK_CMO_MONTHLY_URL = (

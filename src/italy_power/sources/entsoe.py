@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Protocol
@@ -122,33 +123,46 @@ def fetch_all(
     refresh: bool = False,
     datasets: tuple[config.EntsoeDataset, ...] = config.ENTSOE_DATASETS,
     start: date = config.START_DATE,
+    *,
+    workers: int = 1,
 ) -> FetchSummary:
     summary = FetchSummary()
+    jobs: list[tuple[str, str, date]] = []
     for ds in datasets:
         for area in ds.areas:
             for month in storage.month_starts(start, today):
-                path = storage.raw_path(SOURCE, ds.name, area, month)
-                if not storage.needs_fetch(path, month, today, refresh):
+                if storage.needs_fetch(
+                    storage.raw_path(SOURCE, ds.name, area, month), month, today, refresh
+                ):
+                    jobs.append((ds.name, area, month))
+                else:
                     summary.skipped += 1
-                    continue
-                key = f"{ds.name}/{area}/{month:%Y-%m}"
-                entry: dict[str, object] = {
-                    "source": SOURCE,
-                    "dataset": ds.name,
-                    "area": area,
-                    "month": f"{month:%Y-%m}",
-                }
-                try:
-                    df = fetch_month(client, ds.name, area, month)
-                except Exception as exc:
-                    summary.failed.append(key)
-                    storage.log_fetch({**entry, "status": "error", "detail": _redact(repr(exc))})
-                    continue
-                if df is None or df.empty:
-                    summary.no_data += 1
-                    storage.log_fetch({**entry, "status": "no_data"})
-                    continue
-                storage.write_parquet(df, path)
-                summary.fetched += 1
-                storage.log_fetch({**entry, "status": "ok", "rows": len(df)})
+
+    # Worker threads only run fetch_month (network + parsing); every file write and log
+    # line happens in this thread as futures complete. The shared client is used from
+    # several threads: requests sessions handle concurrent GETs.
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        futures = {pool.submit(fetch_month, client, *job): job for job in jobs}
+        for future in as_completed(futures):
+            name, area, month = futures[future]
+            key = f"{name}/{area}/{month:%Y-%m}"
+            entry: dict[str, object] = {
+                "source": SOURCE,
+                "dataset": name,
+                "area": area,
+                "month": f"{month:%Y-%m}",
+            }
+            try:
+                df = future.result()
+            except Exception as exc:
+                summary.failed.append(key)
+                storage.log_fetch({**entry, "status": "error", "detail": _redact(repr(exc))})
+                continue
+            if df is None or df.empty:
+                summary.no_data += 1
+                storage.log_fetch({**entry, "status": "no_data"})
+                continue
+            storage.write_parquet(df, storage.raw_path(SOURCE, name, area, month))
+            summary.fetched += 1
+            storage.log_fetch({**entry, "status": "ok", "rows": len(df)})
     return summary

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from datetime import date
 
-from italy_power import paths
+from italy_power import config, paths
 from italy_power.sources import ecb, eex_auctions, eex_ngp, entsoe, worldbank
 from italy_power.transform import fuels, tables
 from italy_power.validation import report, run
@@ -15,7 +15,11 @@ SOURCES = ("entsoe", "worldbank", "ecb", "eex_auctions", "eex_ngp")
 
 def fetch(source: str, today: date, refresh: bool = False) -> dict[str, object]:
     if source == "entsoe":
-        return asdict(entsoe.fetch_all(entsoe.make_client(), today, refresh=refresh))
+        return asdict(
+            entsoe.fetch_all(
+                entsoe.make_client(), today, refresh=refresh, workers=config.ENTSOE_WORKERS
+            )
+        )
     if source == "worldbank":
         return {"rows": len(worldbank.fetch())}
     if source == "ecb":

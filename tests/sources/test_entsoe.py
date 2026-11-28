@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import pandas as pd
@@ -125,3 +126,33 @@ def test_make_client_requires_token(monkeypatch) -> None:
     monkeypatch.setattr(entsoe, "load_dotenv", lambda: None)
     with pytest.raises(RuntimeError, match="ENTSOE_API_KEY"):
         entsoe.make_client()
+
+
+def test_fetch_all_concurrent_matches_sequential() -> None:
+    datasets = (config.EntsoeDataset("load", ("IT_SUD", "IT_SICI")),)
+    summary = entsoe.fetch_all(
+        FakeClient(), date(2024, 3, 15), datasets=datasets, start=date(2024, 1, 1), workers=4
+    )
+    assert (summary.fetched, summary.skipped) == (6, 0)
+    for area in ("IT_SUD", "IT_SICI"):
+        for m in (1, 2, 3):
+            assert storage.raw_path("entsoe", "load", area, date(2024, m, 1)).exists()
+    lines = (paths.raw_dir() / "fetch_log.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 6
+    assert all(json.loads(line)["status"] == "ok" for line in lines)
+
+
+def test_fetch_all_concurrent_records_failures() -> None:
+    datasets = (config.EntsoeDataset("load", ("IT_SUD", "IT_SICI")),)
+
+    class Broken(FakeClient):
+        def query_load(self, country_code, start, end):
+            if country_code == "IT_SUD":
+                raise ValueError("boom")
+            return super().query_load(country_code, start, end)
+
+    summary = entsoe.fetch_all(
+        Broken(), date(2024, 1, 20), datasets=datasets, start=date(2024, 1, 1), workers=3
+    )
+    assert sorted(summary.failed) == ["load/IT_SUD/2024-01"]
+    assert summary.fetched == 1
