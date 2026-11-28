@@ -58,6 +58,9 @@ st.caption("Share of hours in which the day-ahead price is at or above the gas p
 last_days = data.query(
     "SELECT year(local_date) AS y, max(local_date) AS last FROM gas_influence_hourly GROUP BY y"
 )
+if last_days.empty:
+    st.info("No gas influence data available.")
+    st.stop()
 full = last_days[last_days["last"].apply(lambda d: d.month == 12 and d.day == 31)]
 year = int(full["y"].max()) if not full.empty else int(last_days["y"].max())
 year_label = f"{year}" if not full.empty else f"{year} to date"
@@ -231,12 +234,19 @@ else:
     )
     fig.update_yaxes(title="€/MWh")
     spans = cost.groupby("gas_source")["date"].agg(["min", "max"])
-    switch = ""
-    if "eex_ngp" in spans.index and "worldbank_monthly" in spans.index:
+    wb = spans.loc["worldbank_monthly"] if "worldbank_monthly" in spans.index else None
+    eex = spans.loc["eex_ngp"] if "eex_ngp" in spans.index else None
+    if wb is not None and eex is not None:
         switch = (
-            f" World Bank monthly gas price until {spans.loc['worldbank_monthly', 'max']:%d %b %Y},"
-            f" EEX NGP daily from {spans.loc['eex_ngp', 'min']:%d %b %Y}."
+            f" World Bank monthly gas price until {wb['max']:%d %b %Y},"
+            f" EEX NGP daily from {eex['min']:%d %b %Y}."
         )
+    elif eex is not None:
+        switch = " Gas price source: EEX NGP daily."
+    elif wb is not None:
+        switch = " Gas price source: World Bank monthly average."
+    else:
+        switch = ""
     st.plotly_chart(
         charts.finish(
             fig,
@@ -257,7 +267,9 @@ years = [
 if not years:
     st.info("No wind and solar data.")
 else:
-    ws_year = st.selectbox("Year", years, index=years.index(year) if year in years else -1)
+    ws_year = st.selectbox(
+        "Year", years, index=years.index(year) if year in years else len(years) - 1
+    )
     ws = data.query(
         f"""
         SELECT area, wind_solar_bin AS bin,

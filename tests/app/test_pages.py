@@ -210,3 +210,38 @@ def test_gas_influence_page_renders_headline(metrics_fixture) -> None:
         "Gas sets the bar in Italy in 58% of hours in 2026 to date, against 0% in Spain" in headers
     )
     assert len(at.get("plotly_chart")) >= 4
+
+
+def _page() -> AppTest:
+    return AppTest.from_file(str(APP / "pages" / "1_Gas_influence.py"), default_timeout=60)
+
+
+def test_gas_influence_empty_hourly_table_shows_info(metrics_fixture) -> None:
+    _gas_tables()
+    folder = paths.processed_dir() / "metrics"
+    hourly = pd.read_parquet(folder / "gas_influence_hourly.parquet")
+    storage.write_parquet(hourly.iloc[:0], folder / "gas_influence_hourly.parquet")
+    at = _page().run()
+    assert not at.exception
+    assert any("No gas influence data" in i.value for i in at.info)
+
+
+def test_gas_influence_wind_solar_without_headline_year(metrics_fixture) -> None:
+    _gas_tables()
+    folder = paths.processed_dir() / "metrics"
+    ws = pd.read_parquet(folder / "gas_influence_wind_solar.parquet").assign(year=2024)
+    storage.write_parquet(ws, folder / "gas_influence_wind_solar.parquet")
+    at = _page().run()
+    assert not at.exception
+    assert len(at.get("plotly_chart")) >= 4
+
+
+def test_gas_cost_subtitle_names_worldbank_source(metrics_fixture) -> None:
+    _gas_tables()
+    folder = paths.processed_dir() / "metrics"
+    cost = pd.read_parquet(folder / "gas_cost_daily.parquet").assign(gas_source="worldbank_monthly")
+    storage.write_parquet(cost, folder / "gas_cost_daily.parquet")
+    at = _page().run()
+    assert not at.exception
+    titles = " ".join(str(c.proto.spec) for c in at.get("plotly_chart"))
+    assert "World Bank monthly average" in titles
