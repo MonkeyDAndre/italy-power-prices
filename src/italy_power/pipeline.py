@@ -6,6 +6,7 @@ from dataclasses import asdict
 from datetime import date
 
 from italy_power import config, paths
+from italy_power.metrics.build import build_metrics
 from italy_power.sources import ecb, eex_auctions, eex_ngp, entsoe, worldbank
 from italy_power.transform import fuels, tables
 from italy_power.validation import report, run
@@ -46,3 +47,7 @@ def build(today: date, allow_fail: bool = False) -> dict[str, int]:
     if allow_fail or "gas" not in skip:
         rows |= fuels.build_fuels(today)
     return rows
+
+
+def metrics() -> dict[str, int]:
+    return build_metrics()

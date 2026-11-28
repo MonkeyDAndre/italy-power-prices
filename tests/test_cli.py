@@ -39,9 +39,10 @@ def test_all_runs_steps_in_order(monkeypatch) -> None:
     monkeypatch.setattr(
         pipeline, "build", lambda today, allow_fail=False: steps.append("build") or {}
     )
+    monkeypatch.setattr(pipeline, "metrics", lambda: steps.append("metrics") or {})
     result = runner.invoke(cli.app, ["all"])
     assert result.exit_code == 0
-    assert steps == ["fetch"] * len(pipeline.SOURCES) + ["validate", "build"]
+    assert steps == ["fetch"] * len(pipeline.SOURCES) + ["validate", "build", "metrics"]
 
 
 def test_build_without_report_asks_to_validate_first() -> None:

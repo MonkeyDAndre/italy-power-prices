@@ -45,12 +45,19 @@ def build(allow_fail: bool = typer.Option(False, help="Build even if checks fail
         raise typer.Exit(1) from exc
 
 
+@app.command("metrics")
+def metrics_cmd() -> None:
+    """Compute metric tables from processed data."""
+    typer.echo(f"[metrics] {pipeline.metrics()}")
+
+
 @app.command("all")
 def run_all(
     refresh: bool = typer.Option(False, help="Re-download files that already exist."),
     allow_fail: bool = typer.Option(False, help="Build even if checks failed."),
 ) -> None:
-    """Fetch every source, validate, then build."""
+    """Fetch every source, validate, then build and compute metrics."""
     fetch(source="all", refresh=refresh)
     validate()
     build(allow_fail=allow_fail)
+    metrics_cmd()
