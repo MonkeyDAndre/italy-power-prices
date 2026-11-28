@@ -55,10 +55,9 @@ Built by `italy-power metrics` from the processed and interim tables, one file e
 [`methodology.md`](methodology.md). Common derived columns: `local_date` (calendar day in
 Europe/Rome), `local_hour` (0–23, hour-beginning, Europe/Rome), `month` (first day of the local
 month), `weekend` (Saturday or Sunday), `season` (`winter` Dec–Feb, `spring`, `summer`,
-`autumn`). No table contains raw EEX gas or carbon prices, nor per-day or per-interval gas
-power costs from which they could be recovered: the gas power cost is published only as a
-monthly mean (`gas_cost_monthly`) and the gap `price − cost` only as monthly quantiles
-(`gas_gap_monthly`). See data-sources.md, "Why only monthly gas-cost aggregates are published".
+`autumn`). No table contains raw EEX gas or carbon prices. Derived daily gas power cost and per-interval
+gap are published with EEX's agreement (`gas_cost_daily`, and `srmc_eur_mwh` / `gap_eur_mwh` in
+the flag tables); see data-sources.md, "EEX agreement on derived values".
 
 ### `prices_hourly` — hourly prices, all areas and Italy
 
@@ -96,8 +95,15 @@ Same columns as `prices_hourly`, native 15-minute intervals from 2025-10-01, Ita
 | `gas_source` | string | | Gas source used on most days of the month (`eex_ngp` or `worldbank_monthly`). |
 | `days` | int | | Days with a gas power cost in the month. |
 
-The daily values are written only to `data/interim/gas_cost_daily.parquet` (git-ignored) for
-local analysis.
+The daily values are published as `gas_cost_daily` (below).
+
+### `gas_cost_daily` — daily gas power cost
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `date` | datetime64 | | Calendar day. |
+| `srmc_eur_mwh` | float | EUR/MWh | Daily `gas / 0.5 + 0.37 × EUA + 2` (derived; raw EEX prices are not published). |
+| `gas_source` | string | | Gas source of that day (`eex_ngp` or `worldbank_monthly`). |
 
 ### `gas_gap_monthly` — monthly distribution of the gap to the gas power cost
 
@@ -115,11 +121,12 @@ local analysis.
 | `area`, `timestamp` | | | As in the price tables (15-minute table: Italian areas from 2025-10-01). |
 | `local_date`, `local_hour`, `month`, `weekend`, `season` | | | Local-time columns (see above). |
 | `price_eur_mwh` | float | EUR/MWh | Day-ahead price of the interval. |
+| `srmc_eur_mwh` | float | EUR/MWh | Gas power cost of the local day (derived; see `gas_cost_daily`). |
+| `gap_eur_mwh` | float | EUR/MWh | `price_eur_mwh − srmc_eur_mwh`. |
 | `influenced` | bool | | `price ≥` gas power cost of the local day. |
 | `gas_source` | string | | Gas price source of that day. |
 
-Days without a gas power cost (the current day) are absent. The per-interval gas power cost
-and gap are not published (see `gas_cost_monthly`, `gas_gap_monthly`).
+Days without a gas power cost (the current day) are absent.
 
 ### `gas_influence_sensitivity` — gas influence under alternative assumptions
 
@@ -248,4 +255,4 @@ analyses. Differences are expected and are stated in the methodology.
   futures. The auction price is usually close but not identical; expect small differences in the
   gas power cost.
 - **Gas power cost.** Built from the above (`gas_price / 0.5 + 0.37 x carbon_price + 2`);
-  only monthly means of the derived cost are published (`gas_cost_monthly`).
+  the derived daily cost is published (`gas_cost_daily`, `gas_cost_monthly`).

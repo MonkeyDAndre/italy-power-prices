@@ -116,19 +116,14 @@ generation row as zero without checking the type.
   (`carbon_source = eex_auction_carried_forward`). Auction prices differ slightly from the
   futures prices that other analyses use.
 
-### Why only monthly gas-cost aggregates are published
+### EEX agreement on derived values
 
-The gas power cost of a day is a fixed formula of that day's gas and carbon prices
-(`gas / 0.5 + 0.37 × EUA + 2`). Published per day, or per interval as the cost or the gap
-`price − cost` next to the price, it would let a reader recover restricted EEX values exactly:
-on days where the gas price is the public World Bank monthly value, the EUA auction price
-follows by inverting the formula, and from 2026-09-28 the EEX NGP daily price follows in the same
-way. The committed metric tables therefore contain only the monthly mean of the gas power cost
-(`gas_cost_monthly`), monthly quantiles of the gap per area (`gas_gap_monthly`) and the
-`influenced` flag per interval. The daily values remain available locally in `data/interim/`
-(git-ignored) for analysis. A monthly mean still implies, for months priced with the World Bank
-gas value, the month's average carbon price over all days (auction prices carried forward
-between auctions); no individual auction or NGP price can be recovered from it.
+EEX has agreed to the publication of values derived from its data. The committed metric tables
+therefore contain the daily gas power cost (`gas_cost_daily`), the per-interval cost and gap
+(`srmc_eur_mwh`, `gap_eur_mwh` in `gas_influence_hourly` and `gas_influence_15min`), the monthly
+mean (`gas_cost_monthly`), monthly gap quantiles (`gas_gap_monthly`) and the `influenced` flag.
+The raw EEX prices (the NGP file, the auction results and the interim gas and carbon tables)
+are not published: they stay in git-ignored `data/raw/` and `data/interim/`.
 
 ## EEX Neutral Gas Price TTF (restricted)
 

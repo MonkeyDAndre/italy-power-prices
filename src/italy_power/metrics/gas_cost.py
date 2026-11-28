@@ -27,9 +27,8 @@ def gas_power_cost(
 
 
 def monthly_cost(cost: pd.DataFrame) -> pd.DataFrame:
-    """Monthly mean gas power cost: the only gas-cost aggregate that is published.
+    """Monthly mean gas power cost.
 
-    Per-day values would let a reader recover the restricted EEX gas and carbon prices.
     `gas_source` is the source used on most days of the month; `days` counts the days.
     """
     month = cost["date"].dt.to_period("M").dt.to_timestamp()

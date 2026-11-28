@@ -17,6 +17,7 @@ METRIC_TABLES: tuple[str, ...] = (
     "prices_hourly",
     "prices_15min",
     "mix_hourly",
+    "gas_cost_daily",
     "gas_cost_monthly",
     "gas_gap_monthly",
     "gas_influence_hourly",
@@ -39,12 +40,12 @@ _FLAG_COLUMNS = [
     "weekend",
     "season",
     "price_eur_mwh",
+    "srmc_eur_mwh",
+    "gap_eur_mwh",
     "influenced",
     "gas_source",
 ]
-# Per-interval gas power cost and gap are not published: with per-day values a reader could
-# recover the restricted EEX gas and carbon prices. Only monthly aggregates are written; the
-# daily values stay in data/interim/ (inputs) for local analysis.
+# Derived daily cost and gaps are published with EEX's agreement; raw EEX prices are not.
 
 
 def _metrics_dir() -> Path:
@@ -96,6 +97,7 @@ def build_metrics() -> dict[str, int]:
         "prices_hourly": hourly,
         "prices_15min": quarter,
         "mix_hourly": mix_h,
+        "gas_cost_daily": cost,
         "gas_cost_monthly": monthly_cost(cost),
         "gas_gap_monthly": gap,
         "gas_influence_hourly": flags_h,
@@ -111,6 +113,4 @@ def build_metrics() -> dict[str, int]:
     }
     for name, df in out.items():
         storage.write_parquet(df.reset_index(drop=True), _metrics_dir() / f"{name}.parquet")
-    # Daily gas power cost: local analysis only (git-ignored), never published.
-    storage.write_parquet(cost, paths.interim_dir() / "gas_cost_daily.parquet")
     return {name: len(df) for name, df in out.items()}

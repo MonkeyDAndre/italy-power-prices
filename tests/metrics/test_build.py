@@ -74,14 +74,12 @@ def test_build_metrics_writes_every_table() -> None:
     influence = build.read_metric("gas_influence_hourly")
     it = influence[influence["area"] == "IT"]
     assert it["influenced"].sum() == 12
-    # Only monthly gas-cost aggregates are published: per-day values would reveal EEX prices.
-    assert "srmc_eur_mwh" not in influence.columns
-    assert "gap_eur_mwh" not in influence.columns
-    assert {"influenced", "gas_source"} <= set(influence.columns)
-    assert "srmc_eur_mwh" not in build.read_metric("gas_influence_15min").columns
-    assert not (paths.processed_dir() / "metrics" / "gas_cost_daily.parquet").exists()
-    daily = pd.read_parquet(paths.interim_dir() / "gas_cost_daily.parquet")  # local only
+    # Derived daily cost and gaps are published (EEX agreement); raw EEX prices are not.
+    assert {"srmc_eur_mwh", "gap_eur_mwh", "influenced", "gas_source"} <= set(influence.columns)
+    assert {"srmc_eur_mwh", "gap_eur_mwh"} <= set(build.read_metric("gas_influence_15min").columns)
+    daily = build.read_metric("gas_cost_daily")
     assert list(daily.columns) == ["date", "srmc_eur_mwh", "gas_source"]
+    assert not (paths.interim_dir() / "gas_cost_daily.parquet").exists()
     cost = build.read_metric("gas_cost_monthly")
     assert list(cost.columns) == ["month", "srmc_eur_mwh", "gas_source", "days"]
     assert cost["srmc_eur_mwh"].iloc[0] == pytest.approx(111.6)

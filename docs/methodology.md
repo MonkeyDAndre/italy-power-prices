@@ -17,11 +17,10 @@ price. Licences, coverage, known data issues and excluded sources (GME, ICE Ende
 [`data-sources.md`](data-sources.md); the gas source priority is in
 [ADR 0002](adr/0002-gas-price-sources.md).
 
-EEX values are restricted: they stay in `data/interim/` (git-ignored). Committed tables never
-contain the gas or carbon price, nor the daily or per-interval gas power cost, from which they
-could be recovered exactly: only its monthly mean (`gas_cost_monthly`) and monthly quantiles of
-the gap `price − SRMC` (`gas_gap_monthly`) are published (data-sources.md, "Why only monthly
-gas-cost aggregates are published").
+EEX values are restricted: raw EEX prices stay in `data/raw/` and `data/interim/` (git-ignored)
+and are never committed. EEX has agreed to the publication of derived values, so the committed
+tables contain the daily gas power cost (`gas_cost_daily`), the per-interval cost and gap, and the
+monthly aggregates (data-sources.md, "EEX agreement on derived values").
 
 ## 2. Time handling
 
@@ -133,8 +132,9 @@ the day-ahead price is at or above the gas power cost of its local day:
 
 It is computed on hourly prices by default (comparable with Ember), and on 15-minute prices
 from 2025-10-01 for the Italian zones and Italy. Intervals are unweighted (each hour counts
-once). The gap `price − SRMC` is computed per interval but published only as monthly
-quantiles per area (`gas_gap_monthly`); the interval tables keep only the `influenced` flag.
+once). The gap `price − SRMC` is computed per interval and published with the SRMC in the
+interval tables (`srmc_eur_mwh`, `gap_eur_mwh`) and as monthly quantiles per area
+(`gas_gap_monthly`).
 
 **Limitations**
 
@@ -143,9 +143,11 @@ quantiles per area (`gas_gap_monthly`); the interval tables keep only the `influ
   burn little coal (to be verified), so the effect there should be small; it can matter more
   for DE_LU, GR and SI, whose results are therefore an upper bound relative to Ember's method.
 - **TTF for every country.** Ember uses each country's own gas hub (PSV for Italy, PVB for
-  Spain). PSV usually trades a few €/MWh above TTF (to be verified), so with TTF the Italian
-  SRMC is lower and more hours pass the threshold. PVB has traded close to TTF, so the effect for Spain is
-  likely smaller and its sign depends on the period.
+  Spain); we use TTF for all countries because it is the only free source. Since PSV usually
+  trades a few €/MWh above TTF (to be verified), our Italian gas power cost is slightly
+  underestimated and the Italian gas-influenced share may be slightly **higher** than Ember's.
+  PVB has traded close to TTF, so the effect for Spain is likely smaller and its sign depends on
+  the period.
 - **Monthly gas before 2026-09-28.** Before the EEX daily history starts, every day of a month
   shares the same gas price. Day-to-day gas moves are lost, so hours near the threshold can be
   classified on the wrong side. We can measure the effect only for October 2026, the one full
