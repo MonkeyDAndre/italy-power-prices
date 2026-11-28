@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from datetime import date
 
-from italy_power import config, paths
+from italy_power import config, paths, replication
 from italy_power.metrics.build import build_metrics
 from italy_power.sources import ecb, eex_auctions, eex_ngp, entsoe, worldbank
 from italy_power.transform import fuels, tables
@@ -51,3 +51,7 @@ def build(today: date, allow_fail: bool = False) -> dict[str, int]:
 
 def metrics() -> dict[str, int]:
     return build_metrics()
+
+
+def replicate() -> list[dict[str, object]]:
+    return replication.run_replication()

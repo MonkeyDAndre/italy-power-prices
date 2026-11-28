@@ -51,6 +51,13 @@ def metrics_cmd() -> None:
     typer.echo(f"[metrics] {pipeline.metrics()}")
 
 
+@app.command()
+def replicate() -> None:
+    """Compare our results with Ember's published figures."""
+    for r in pipeline.replicate():
+        typer.echo(f"{r['id']} {r['status']} {r['our_value']} vs {r['ember_value']} {r['unit']}")
+
+
 @app.command("all")
 def run_all(
     refresh: bool = typer.Option(False, help="Re-download files that already exist."),
@@ -61,3 +68,4 @@ def run_all(
     validate()
     build(allow_fail=allow_fail)
     metrics_cmd()
+    replicate()
