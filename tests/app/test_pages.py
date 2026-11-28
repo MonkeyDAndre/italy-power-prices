@@ -135,3 +135,78 @@ def test_home_battery_na_when_no_battery_data(metrics_fixture) -> None:
     assert not at.exception
     assert [m.value for m in at.metric][3] == "n/a"
     assert "batteries n/a" in _captions(at)
+
+
+def _gas_tables() -> None:
+    folder = paths.processed_dir() / "metrics"
+    month = pd.Timestamp("2026-03-01")
+    hourly = pd.read_parquet(folder / "gas_influence_hourly.parquet")
+    storage.write_parquet(hourly.iloc[:0], folder / "gas_influence_15min.parquet")
+    areas = ["IT", "ES"]
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": areas,
+                "year": 2026,
+                "wind_solar_bin": 0.0,
+                "intervals": 10,
+                "influenced_share": [0.6, 0.1],
+            }
+        ),
+        folder / "gas_influence_wind_solar.parquet",
+    )
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "scenario": "efficiency_50",
+                "area": areas,
+                "month": month,
+                "intervals": 48,
+                "influenced_share": [0.5, 0.0],
+            }
+        ),
+        folder / "gas_influence_sensitivity.parquet",
+    )
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": areas,
+                "month": month,
+                "intervals": 48,
+                "q10": -10.0,
+                "q25": -5.0,
+                "q50": 0.0,
+                "q75": 5.0,
+                "q90": 10.0,
+            }
+        ),
+        folder / "gas_gap_monthly.parquet",
+    )
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "date": pd.date_range("2026-03-02", periods=2, freq="D"),
+                "srmc_eur_mwh": 110.0,
+                "gas_source": "eex_ngp",
+            }
+        ),
+        folder / "gas_cost_daily.parquet",
+    )
+    storage.write_parquet(
+        pd.DataFrame(
+            {"month": [month], "srmc_eur_mwh": [110.0], "gas_source": "eex_ngp", "days": 2}
+        ),
+        folder / "gas_cost_monthly.parquet",
+    )
+
+
+def test_gas_influence_page_renders_headline(metrics_fixture) -> None:
+    _gas_tables()
+    at = AppTest.from_file(str(APP / "pages" / "1_Gas_influence.py"), default_timeout=60).run()
+    assert not at.exception
+    # IT: price 100 + hour of day vs gas cost 110 -> hours 10..23 influenced (14 of 24)
+    headers = [h.value for h in at.header]
+    assert (
+        "Gas sets the bar in Italy in 58% of hours in 2026 to date, against 0% in Spain" in headers
+    )
+    assert len(at.get("plotly_chart")) >= 4
