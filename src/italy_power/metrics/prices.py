@@ -53,7 +53,11 @@ def quarter_hour_prices(prices: pd.DataFrame, load: pd.DataFrame) -> pd.DataFram
 
 
 def average_price(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
-    """Load-weighted mean price per group where load exists (Ember's method), else simple mean."""
+    """Load-weighted mean price per group where load exists, else simple mean.
+
+    Load-weighted mean price is Ember's stated method for multi-zone countries; Ember's
+    published monthly averages match simple means more closely (see methodology, R7/R8).
+    """
     has_load = df["load_mw"].notna()
     work = df.assign(
         weighted=(df["price_eur_mwh"] * df["load_mw"]).where(has_load),

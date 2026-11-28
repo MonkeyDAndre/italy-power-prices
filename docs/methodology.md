@@ -64,6 +64,10 @@ zones, Italy, Spain):
     average = Σ_t price(t) × load(t) / Σ_t load(t)
 
 and simple means elsewhere (FR, DE_LU, AT, CH, SI, GR, for which load is not downloaded).
+Load weighting is Ember's stated method for multi-zone countries, but Ember's published monthly
+averages match simple means more closely (R7, R8 in §10). The dashboard therefore shows the
+load-weighted averages labelled as such ("load-weighted"), with the simple means available
+alongside.
 
 ## 4. Generation categories
 
@@ -85,11 +89,16 @@ Generation is the ENTSO-E "actual generation per production type", aggregated to
 - **Shares of demand** (evening peak) divide by actual total load instead.
 - **Missing rows.** A type that does not report in an hour is counted as 0 in that hour. That is
   correct for types that did not run but understates the category when a report is missing.
-  Area-level gaps are 0.1–0.2 % of intervals (see data-sources.md).
+  Area-level gaps (no type reporting) are 0.12 % of intervals in every Italian area and 0.18 %
+  in ES (2026-11-28 run; see data-sources.md). Because an area-level check cannot see a month in
+  which only some types report, the `main_type_coverage` check also warns when Solar, Fossil
+  Gas or Wind Onshore is absent or below 95 % coverage in a local month (it flags IT_SUD,
+  2024-05, which held Biomass only until it was re-fetched).
 - **Sparse series to keep in mind.** `Energy storage` appears in ENTSO-E only from 2025-01-01, so
   battery values before 2025 are "not published", not zero. It is not published for IT_CALA
   and IT_SUD, and for ES only from late October 2025. IT_SARD reports no `Fossil Gas` at any
-  hour (no gas plants), and IT_CALA reports none in about 4,000 hours. Several consumption series
+  hour (no gas plants), and IT_CALA reports 0 MW of `Fossil Gas` (rows present, value 0) in
+  about 4,000 hours. Several consumption series
   (coal, oil, solar, wind) exist only for a few weeks and are ignored.
 
 ## 5. Gas power cost
@@ -131,11 +140,11 @@ quantiles per area (`gas_gap_monthly`); the interval tables keep only the `influ
 
 - **No coal condition.** Ember counts an hour as gas-set only when gas is also more expensive
   than coal. No free coal price is available, so the condition is not applied. Italy and Spain
-  burn little coal, so the effect there should be small; it can matter more for DE_LU, GR
-  and SI, whose results are therefore an upper bound relative to Ember's method.
+  burn little coal (to be verified), so the effect there should be small; it can matter more
+  for DE_LU, GR and SI, whose results are therefore an upper bound relative to Ember's method.
 - **TTF for every country.** Ember uses each country's own gas hub (PSV for Italy, PVB for
-  Spain). PSV usually trades a few €/MWh above TTF, so with TTF the Italian SRMC is lower and
-  more hours pass the threshold. PVB has traded close to TTF, so the effect for Spain is
+  Spain). PSV usually trades a few €/MWh above TTF (to be verified), so with TTF the Italian
+  SRMC is lower and more hours pass the threshold. PVB has traded close to TTF, so the effect for Spain is
   likely smaller and its sign depends on the period.
 - **Monthly gas before 2026-09-28.** Before the EEX daily history starts, every day of a month
   shares the same gas price. Day-to-day gas moves are lost, so hours near the threshold can be
@@ -256,8 +265,9 @@ chart before it is shown as a replication target. The computation is left unchan
 March 2026 the simple means are €143.4/MWh (Italy) and €41.8/MWh (Spain), both within €0.5 of
 Ember's figures, while the load-weighted values are €145.2 and €44.9. Ember's published monthly
 averages therefore look like simple means of hourly prices. The project keeps the load-weighted
-average as its documented definition; the dashboard should show both, and the choice should be
-reviewed before more monthly benchmarks are added.
+average as its documented definition; the dashboard shows it labelled "load-weighted", with the
+simple mean alongside, and the choice should be reviewed before more monthly benchmarks are
+added.
 
 **R9 sensitivity** (Jan–May 2026, hourly, 3,623 hours):
 
@@ -270,9 +280,13 @@ reviewed before more monthly benchmarks are added.
 
 In Jan–May 2026 every day already uses the monthly World Bank price, so the blended and
 monthly-only scenarios are identical; the daily-vs-monthly effect can only be seen from October
-2026 (§6). The match for Italy is within tolerance but rests on a threshold that moves by 20–30
-pp with ±5 pp of efficiency; it should be read as "the same order of magnitude as Ember", not as
-an independent confirmation to one decimal.
+2026 (§6). The match for Italy is within tolerance but rests on a threshold that moves by about
+9–21 pp with ±5 pp of efficiency (−21.4 / +8.9 pp for 45 % / 55 % efficiency); it should be read
+as "the same order of magnitude as Ember", not as an independent confirmation to one decimal.
+
+**R9 tolerance.** The ±10 pp tolerance is generous for Spain's 9 %: any value from 0 to 19 %
+would match, so R9b has weak discriminating power and confirms only that Spain is rarely
+gas-influenced.
 
 ## 11. What goes beyond the published analyses
 
@@ -303,9 +317,11 @@ The metric tables already support these extensions (spec §6.1); the dashboard w
   than front-month futures; EUA auction rather than futures. Gas influence ignores the coal
   condition.
 - **ENTSO-E completeness.** Generation types are omitted in some intervals and counted as zero;
-  battery data start in 2025 and are missing for some zones; IT_CALA shows long runs without gas
-  reports. Load and generation for the current day are partial. ENTSO-E generation is not always
-  identical to TSO statistics.
+  area-level gaps are 0.12 % of intervals in the Italian areas and 0.18 % in ES, and the
+  `main_type_coverage` check warns about months in which Solar, Fossil Gas or Wind Onshore is
+  missing or sparse (none in the 2026-11-28 run); battery data start in 2025 and are missing for
+  some zones; IT_CALA shows long runs of 0 MW gas generation. Load and generation for the
+  current day are partial. ENTSO-E generation is not always identical to TSO statistics.
 - **Load only where downloaded.** Averages for FR, DE_LU, AT, CH, SI and GR are simple means.
   Generation-based metrics cover Italy, its zones and Spain only.
 - **15-minute view** covers the Italian areas only.

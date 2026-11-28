@@ -38,15 +38,17 @@ Quality results quoted below come from `reports/quality.json` (run on 2026-11-28
 
 Figures below are from the run of 2026-11-28. Fetch result: 1,120 monthly files, 0 failures,
 0 "no data" entries. Quality report of that run (after the generation completeness fix):
-191 pass, 21 warn, 0 fail.
+191 pass, 21 warn, 0 fail. After the IT_SUD 2024-05 re-fetch and the new `main_type_coverage`
+check (later run of 2026-11-28, which also re-fetched the current and previous months): 200 pass,
+21 warn, 0 fail.
 Non-pass results and decisions:
 
 | Result | Cause | Decision |
 |---|---|---|
 | Prices FR, DE_LU, GR: 96 intervals missing on 2026-11-21 (0.17 %) | ENTSO-E has no day-ahead prices for that day for these areas | Real gap in the source; kept as a warning. Re-fetched on every run, so it will be filled if ENTSO-E publishes it later. |
-| Load, all Italian areas: 69 intervals missing on 2026-11-28 and 3 on 2024-12-31 | The 2026-11-28 gap is the partial current day; the 3 intervals on 2024-12-31 are the day the series switches to 15-minute values (cause not investigated further) | Expected; warning only. |
-| Load ES: 214 intervals missing (0.2 %), mostly 2025-04-28/29 and the partial current day | 28 April 2025 is the Iberian blackout; data were not published | Real event; warning only. |
-| Generation, every area: `completeness` is `warn` (0.16 to 0.20 % of intervals missing in Italian zones, 0.21 % for ES) | Mostly the partial current day (68 intervals on 2026-11-28) | Expected; warning only. |
+| Load, all Italian areas: 41 intervals missing (0.05 %): 38 on 2026-11-28 and 3 on 2024-12-31 | The 2026-11-28 gap is the partial current day; the 3 intervals on 2024-12-31 are the day the series switches to 15-minute values (cause not investigated further) | Expected; warning only. |
+| Load ES: 186 intervals missing (0.18 %), mostly 2025-04-28/29 and the partial current day | 28 April 2025 is the Iberian blackout; data were not published | Real event; warning only. |
+| Generation, every area: `completeness` is `warn` (0.12 % of intervals missing in every Italian area, 94 of 75,768; 0.18 % for ES) | Italy: 53 intervals on 2026-11-19 (still missing after the re-fetch of November) and the partial current day (38 intervals on 2026-11-28); ES: mostly 2025-04-28/29 (Iberian blackout) | Warning only. |
 
 **Generation completeness.** ENTSO-E does not publish a value for every production type in
 every interval: types are omitted when they did not operate or were not reported (for example
@@ -64,8 +66,8 @@ Gas is exempt (Sardinia has almost no gas-fired plants; `config.MAIN_TYPE_EXEMPT
 check was added after the IT_SUD file for 2024-05 was found to hold Biomass only (720 rows; an incomplete
 ENTSO-E response, cause unknown): the file was deleted and re-fetched on 2026-11-28 and now holds the usual
 12 production types; a scan of every raw generation file found no other month with far fewer
-types than its area's median. The common types that carry the analysis are missing only about 0.1 to 0.2 % of
-intervals, almost all of it the partial current day. Analyses must not treat a missing
+types than its area's median. At area level 0.12 % of intervals are missing in the Italian areas and 0.18 % in ES
+(see the table above). Analyses must not treat a missing
 generation row as zero without checking the type.
 
 **Other facts relevant to users**
