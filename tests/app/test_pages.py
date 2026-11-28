@@ -46,3 +46,92 @@ def test_home_renders(metrics_fixture) -> None:
     at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
     assert not at.exception
     assert len(at.metric) == 4
+
+
+def _year_tables(battery: float | None) -> None:
+    """One noon sample per day: all of 2025 plus 3 days of 2026, for IT and ES."""
+    folder = paths.processed_dir() / "metrics"
+    days = pd.date_range("2025-01-01", "2026-01-03", freq="D")
+    ts = pd.date_range("2025-01-01 12:00", periods=len(days), freq="D", tz="UTC")
+    is_2025 = days.year == 2025
+    price = pd.Series(1.0, index=days).where(is_2025, 3.0)
+    price = price.where(~((days.month == 1) & (days.day == 1) & is_2025), 4.0)
+    rows = []
+    for area, mult in (("IT", 100.0), ("ES", 40.0)):
+        rows.append(
+            pd.DataFrame(
+                {
+                    "area": area,
+                    "timestamp": ts,
+                    "price_eur_mwh": price.to_numpy() * mult,
+                    "load_mw": 1000.0,
+                }
+            )
+        )
+    hourly = pd.concat(rows, ignore_index=True)
+    storage.write_parquet(hourly, folder / "prices_hourly.parquet")
+    it = days.to_series().reset_index(drop=True)
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": "IT",
+                "local_date": it,
+                "influenced": (it.dt.year == 2025).to_numpy(),
+            }
+        ),
+        folder / "gas_influence_hourly.parquet",
+    )
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": "IT",
+                "local_date": it,
+                "spread_eur_mwh": [50.0 if y == 2025 else 70.0 for y in it.dt.year],
+            }
+        ),
+        folder / "daily_spread.parquet",
+    )
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": "IT",
+                "local_date": it,
+                "load_mw": 1000.0,
+                "battery_mw": battery,
+            }
+        ).astype({"battery_mw": "float64"}),
+        folder / "evening_peak_daily.parquet",
+    )
+
+
+def _captions(at: AppTest) -> str:
+    return " | ".join(c.value for c in at.caption)
+
+
+def test_home_full_year_tiles_and_ytd_caption(metrics_fixture) -> None:
+    _year_tables(battery=20.0)
+    at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
+    assert not at.exception
+    assert len(at.metric) == 4
+    labels = [m.label for m in at.metric]
+    assert all("2025" in label and "to date" not in label for label in labels)
+    values = [m.value for m in at.metric]
+    assert values[1] == "100%"
+    assert "50" in values[2]
+    assert values[3] == "2.0%"
+    # load weights are equal, so weighted == simple: (364 * 100 + 400) / 365
+    caps = _captions(at)
+    assert "Simple (unweighted) mean of the Italian price 2025: €101/MWh" in caps
+    assert "€101/MWh" in values[0]
+    assert "Year to date 2026: price €300/MWh" in caps
+    assert "gas-influenced 0%" in caps
+    assert "spread €70/MWh" in caps
+    assert "batteries 2.0%" in caps
+
+
+def test_home_battery_na_when_no_battery_data(metrics_fixture) -> None:
+    _year_tables(battery=None)
+    at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
+    assert not at.exception
+    assert [m.value for m in at.metric][3] == "n/a"
+    assert "batteries n/a" in _captions(at)
