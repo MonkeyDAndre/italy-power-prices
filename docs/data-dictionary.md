@@ -80,8 +80,8 @@ Same columns as `prices_hourly`, native 15-minute intervals from 2025-10-01, Ita
 | `load_mw` | float | MW | Actual total load. |
 | `total_generation_mw` | float | MW | Sum of all generation types except storage (pumped storage, batteries). |
 | `solar_mw`, `wind_mw`, `renewable_mw`, `gas_mw`, `fossil_mw` | float | MW | Generation by category (methodology §4). |
-| `battery_mw` | float | MW | `Energy storage` discharge; 0 where not reported (published from 2025). |
-| `battery_charge_mw` | float | MW | `Energy storage` charging (consumption direction); 0 where not reported. |
+| `battery_mw` | float | MW | `Energy storage` discharge; NaN (not available) for every hour before the area's first storage row, and for areas that never report it. |
+| `battery_charge_mw` | float | MW | `Energy storage` charging (consumption direction); NaN before storage reporting starts (as `battery_mw`), 0 when reporting but not charging. |
 | `solar_share`, `wind_solar_share`, `renewable_share`, `gas_share`, `fossil_share` | float | 0–1 | Category / total generation; empty if total generation is 0. |
 
 ### `gas_cost_daily` — daily gas power cost
@@ -146,6 +146,41 @@ Days without a gas power cost (the current day) are absent.
 | `trough_mw` | float | MW | Minimum net load (load − solar − wind) in local hours 10–16. |
 | `peak_mw` | float | MW | Maximum net load in local hours 16–22. |
 | `ramp_mw_per_hour` | float | MW/h | `(peak − trough) / hours between them` (at least 1). |
+
+### `hour_windows_monthly` — prices by fixed hour window
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area`, `month` | | | Area and first day of the month. |
+| `window` | string | | `gas_peak`, `solar` or `other` (fixed local-hour windows). |
+| `intervals` | int | | Hourly intervals in the group. |
+| `price_eur_mwh` | float | EUR/MWh | Mean price. |
+| `zero_or_negative` | float | | Share of intervals with price <= 0. |
+
+### `mix_classes_monthly` — prices by generation-mix class
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area`, `month` | | | Area and first day of the month. |
+| `mix_class` | string | | Class from `classify_by_mix` (hourly mix). |
+| `intervals` | int | | Hourly intervals in the group. |
+| `price_eur_mwh` | float | EUR/MWh | Mean price. |
+
+### `gas_influence_wind_solar` — gas influence by wind+solar share
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area`, `year` | | | Area and calendar year. |
+| `wind_solar_bin` | float | 0–1 | Lower edge of the wind+solar share decile. |
+| `intervals` | int | | Hourly intervals in the bin. |
+| `influenced_share` | float | 0–1 | Share of intervals flagged as gas-influenced. |
+
+### `daily_profile_seasonal` — mean daily profile by year and season
+
+| Column | Type | Unit | Meaning |
+|---|---|---|---|
+| `area`, `year`, `season`, `local_hour` | | | Group keys (local hour 0–23). |
+| `load_mw`, `solar_mw`, `wind_mw`, `gas_mw`, `fossil_mw`, `battery_mw`, `battery_charge_mw` | float | MW | Mean over the group; battery columns NaN where not reported. |
 
 ## Interim tables (not committed)
 
