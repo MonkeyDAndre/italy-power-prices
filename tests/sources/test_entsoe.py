@@ -72,6 +72,22 @@ def test_generation_is_long_with_direction() -> None:
     }
 
 
+def test_generation_flat_tuple_columns_are_unpacked() -> None:
+    idx = pd.date_range("2025-06-01", "2025-06-02", freq="1h", inclusive="left", tz="Europe/Rome")
+    labels = pd.Index([("Biomass", "Actual Aggregated"), "Biomass"], tupleize_cols=False)
+    flat = pd.DataFrame(float("nan"), index=idx, columns=labels)
+    flat.iloc[:12, 0] = 1.0  # first request returned tuple labels, second plain names
+    flat.iloc[12:, 1] = 2.0
+    assert not isinstance(flat.columns, pd.MultiIndex)
+    start = pd.Timestamp("2025-06-01", tz="Europe/Rome")
+    end = pd.Timestamp("2025-06-02", tz="Europe/Rome")
+    df = entsoe._generation_frame(flat, "IT_SUD", start, end)
+    assert set(df["psr_type"]) == {"Biomass"}
+    assert set(df["direction"]) == {"generation"}
+    assert len(df) == 24
+    assert df["value"].sum() == 12 * 1.0 + 12 * 2.0
+
+
 def test_no_matching_data_returns_none() -> None:
     client = FakeClient(no_data_areas=frozenset({"GR"}))
     assert entsoe.fetch_month(client, "day_ahead_prices", "GR", date(2025, 6, 1)) is None

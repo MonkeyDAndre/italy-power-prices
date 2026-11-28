@@ -76,15 +76,18 @@ def _generation_frame(
     df: pd.DataFrame, area: str, start: pd.Timestamp, end: pd.Timestamp
 ) -> pd.DataFrame:
     df = df[(df.index >= start) & (df.index < end)]
-    if isinstance(df.columns, pd.MultiIndex):
-        tuples = [
-            (psr, "consumption" if kind == "Actual Consumption" else "generation")
-            for psr, kind in df.columns
-        ]
-    else:
-        tuples = [(psr, "generation") for psr in df.columns]
+    # entsoe-py normally returns (type, kind) MultiIndex columns or plain type names. When a
+    # query spans several API requests it can return a flat index that mixes both forms
+    # (seen for IT_SUD 2024-12): labels are tuples or strings. Normalise each label, then
+    # merge columns that now share a name, keeping the first non-null value per row.
+    tuples = []
+    for label in df.columns:
+        psr, kind = label if isinstance(label, tuple) else (label, "Actual Aggregated")
+        tuples.append((psr, "consumption" if kind == "Actual Consumption" else "generation"))
     wide = df.copy()
     wide.columns = pd.MultiIndex.from_tuples(tuples, names=["psr_type", "direction"])
+    if wide.columns.has_duplicates:
+        wide = wide.T.groupby(level=["psr_type", "direction"]).first().T
     wide.index = wide.index.tz_convert("UTC").rename("timestamp")
     stacked = wide.stack(["psr_type", "direction"], future_stack=True)  # noqa: PD013
     long = stacked.rename("value").reset_index()
