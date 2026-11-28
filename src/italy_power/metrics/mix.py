@@ -44,6 +44,11 @@ def generation_mix(generation: pd.DataFrame, load: pd.DataFrame) -> pd.DataFrame
         how="left",
     )
     out["battery_charge_mw"] = out["battery_charge_mw"].fillna(0.0)
+    started = hourly[(hourly["psr_type"] == BATTERY) & (hourly["direction"] == "generation")]
+    first = started.groupby("area")["timestamp"].min()
+    first_ts = out["area"].map(first)
+    not_reported = first_ts.isna() | (out["timestamp"] < first_ts)
+    out.loc[not_reported, ["battery_mw", "battery_charge_mw"]] = float("nan")
     total = out["total_generation_mw"].where(out["total_generation_mw"] > 0)
     out["solar_share"] = out["solar_mw"] / total
     out["wind_solar_share"] = (out["solar_mw"] + out["wind_mw"]) / total

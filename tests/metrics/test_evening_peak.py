@@ -46,3 +46,13 @@ def test_evening_ramp() -> None:
     assert ramp["trough_mw"] == 500.0
     assert ramp["peak_mw"] == 1000.0
     assert ramp["ramp_mw_per_hour"] == pytest.approx(500.0 / 7)
+
+
+def test_evening_summary_battery_nan_when_not_reported() -> None:
+    mix_day = _mix_day()
+    mix_day["battery_mw"] = float("nan")
+    daily = evening_peak.evening_peak_daily(mix_day)
+    out = evening_peak.evening_summary(daily, ["area"]).iloc[0]
+    assert pd.isna(out["battery_share_of_demand"])
+    assert pd.isna(out["battery_gw"])
+    assert out["fossil_share_of_demand"] == pytest.approx(0.52)

@@ -75,3 +75,18 @@ def test_build_metrics_writes_every_table() -> None:
     assert it["influenced"].sum() == 12
     cost = build.read_metric("gas_cost_daily")
     assert set(cost.columns) == {"date", "srmc_eur_mwh", "gas_source"}  # no raw EEX values
+
+
+def test_dashboard_tables_have_expected_columns() -> None:
+    _write_processed()
+    build.build_metrics()
+    windows = build.read_metric("hour_windows_monthly")
+    assert {"area", "month", "window", "intervals", "price_eur_mwh", "zero_or_negative"} <= set(
+        windows.columns
+    )
+    assert set(windows["window"]) <= {"gas_peak", "solar", "other"}
+    profile = build.read_metric("daily_profile_seasonal")
+    assert {"area", "year", "season", "local_hour"} <= set(profile.columns)
+    bins = build.read_metric("gas_influence_wind_solar")
+    assert {"area", "year", "wind_solar_bin", "influenced_share"} <= set(bins.columns)
+    assert not build.read_metric("mix_classes_monthly").empty

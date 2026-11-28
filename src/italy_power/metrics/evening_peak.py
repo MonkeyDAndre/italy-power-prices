@@ -39,6 +39,8 @@ def evening_summary(daily: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     agg["fossil_share_of_demand"] = agg["fossil"] / agg["load"]
     agg["battery_share_of_demand"] = agg["battery"] / agg["load"]
     agg["battery_gw"] = agg["battery_mean"] / 1000
+    no_battery = agg["battery_mean"].isna()
+    agg.loc[no_battery, ["battery_share_of_demand", "battery_gw"]] = float("nan")
     return agg[[*by, "days", "fossil_share_of_demand", "battery_share_of_demand", "battery_gw"]]
 
 

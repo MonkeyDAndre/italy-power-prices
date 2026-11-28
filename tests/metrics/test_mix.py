@@ -55,5 +55,51 @@ def test_generation_mix_missing_types_are_zero() -> None:
     )
     row = mix.generation_mix(gen, load).iloc[0]
     assert row["solar_mw"] == 0.0
-    assert row["battery_mw"] == 0.0
+    assert pd.isna(row["battery_mw"])  # area never reports storage
     assert row["gas_share"] == pytest.approx(1.0)
+
+
+def test_battery_is_nan_before_storage_reporting_starts() -> None:
+    ts1 = pd.Timestamp("2024-06-01 10:00", tz="UTC")
+    ts2 = pd.Timestamp("2025-06-01 10:00", tz="UTC")
+    gen = pd.DataFrame(
+        [
+            {
+                "area": "IT",
+                "timestamp": ts1,
+                "resolution_minutes": 60,
+                "psr_type": "Solar",
+                "direction": "generation",
+                "mw": 100.0,
+            },
+            {
+                "area": "IT",
+                "timestamp": ts2,
+                "resolution_minutes": 60,
+                "psr_type": "Solar",
+                "direction": "generation",
+                "mw": 100.0,
+            },
+            {
+                "area": "IT",
+                "timestamp": ts2,
+                "resolution_minutes": 60,
+                "psr_type": "Energy storage",
+                "direction": "generation",
+                "mw": 10.0,
+            },
+        ]
+    )
+    load = pd.DataFrame(
+        {
+            "area": "IT",
+            "timestamp": [ts1, ts2],
+            "resolution_minutes": 60,
+            "load_mw": [500.0, 500.0],
+        }
+    )
+    out = mix.generation_mix(gen, load).set_index("timestamp")
+    assert pd.isna(out.loc[ts1, "battery_mw"])
+    assert pd.isna(out.loc[ts1, "battery_charge_mw"])
+    assert out.loc[ts2, "battery_mw"] == 10.0
+    assert out.loc[ts2, "battery_charge_mw"] == 0.0

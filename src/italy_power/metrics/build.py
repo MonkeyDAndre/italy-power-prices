@@ -7,7 +7,8 @@ from pathlib import Path
 import pandas as pd
 
 from italy_power import paths, storage
-from italy_power.metrics import evening_peak, gas_influence, mix, prices, spread
+from italy_power.metrics import evening_peak, gas_influence, hours, mix, prices, spread
+from italy_power.metrics.common import add_local_time
 from italy_power.metrics.gas_cost import gas_power_cost
 from italy_power.transform import tables
 from italy_power.transform.fuels import worldbank_monthly_eur
@@ -23,6 +24,10 @@ METRIC_TABLES: tuple[str, ...] = (
     "daily_spread",
     "evening_peak_daily",
     "evening_ramp_daily",
+    "hour_windows_monthly",
+    "mix_classes_monthly",
+    "gas_influence_wind_solar",
+    "daily_profile_seasonal",
 )
 _FLAG_COLUMNS = [
     "area",
@@ -65,6 +70,23 @@ def build_metrics() -> dict[str, int]:
         hourly, gas, carbon, worldbank_monthly_eur(wb, fx), ["area", "month"]
     )
     daily = spread.with_solar_share(spread.daily_spread(hourly), mix_h)
+    local_hourly = add_local_time(hourly)
+    windows = hours.window_prices(hours.classify_fixed(local_hourly), ["area", "month"])
+    mix_classes = hours.mix_class_prices(
+        hours.classify_by_mix(local_hourly, mix_h), ["area", "month"]
+    )
+    flags_y = flags_h.assign(year=flags_h["month"].dt.year)
+    wind_solar = pd.concat(
+        [
+            gas_influence.share_by_wind_solar(g, mix_h).assign(year=year)
+            for year, g in flags_y.groupby("year")
+        ],
+        ignore_index=True,
+    )
+    mix_local = add_local_time(mix_h)
+    profile = evening_peak.daily_profile(
+        mix_h.assign(year=mix_local["local_date"].dt.year), ["area", "year", "season"]
+    )
 
     out = {
         "prices_hourly": hourly,
@@ -77,6 +99,10 @@ def build_metrics() -> dict[str, int]:
         "daily_spread": daily,
         "evening_peak_daily": evening_peak.evening_peak_daily(mix_h),
         "evening_ramp_daily": evening_peak.evening_ramp(mix_h),
+        "hour_windows_monthly": windows,
+        "mix_classes_monthly": mix_classes,
+        "gas_influence_wind_solar": wind_solar,
+        "daily_profile_seasonal": profile,
     }
     for name, df in out.items():
         storage.write_parquet(df.reset_index(drop=True), _metrics_dir() / f"{name}.parquet")
