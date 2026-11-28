@@ -15,6 +15,9 @@ dependencies = [
     "pandera>=0.22",
     "typer>=0.12",
     "python-dotenv>=1.0",
+    "streamlit>=1.40",
+    "duckdb>=1.1",
+    "plotly>=5.24",
 ]
 
 [project.scripts]
@@ -52,7 +55,7 @@ ignore = ["PLR0913", "PLR2004"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src"]
+files = ["src", "app"]
 ignore_missing_imports = true
 disallow_untyped_defs = true
 warn_unused_ignores = true
