@@ -620,3 +620,92 @@ def test_daily_spread_profitable_days_per_year_flag_threshold(metrics_fixture) -
     assert row["Year"] == "2025"  # full year inside the period
     assert (row["Profitable days, 2 h"], row["2 h vs threshold"]) == (210, "reaches 200")
     assert (row["Profitable days, 4 h"], row["4 h vs threshold"]) == (150, "below 200")
+
+
+def _europe_tables(with_spain: bool = True) -> None:
+    """Two hours of December 2025 and one of January 2026; IT and ES with load, FR without."""
+    folder = paths.processed_dir() / "metrics"
+    ts = pd.to_datetime(["2025-12-30 12:00", "2025-12-31 12:00", "2026-01-02 12:00"], utc=True)
+    spec = {
+        "IT": ([100.0, 200.0, 300.0], [1000.0, 3000.0, 1000.0]),
+        "ES": ([50.0, 100.0, 60.0], [1000.0, 1000.0, 1000.0]),
+        "FR": ([80.0, 100.0, 90.0], [None, None, None]),
+    }
+    if not with_spain:
+        del spec["ES"]
+    frames = [
+        pd.DataFrame(
+            {"area": a, "timestamp": ts, "price_eur_mwh": p, "load_mw": np.array(load, dtype=float)}
+        )
+        for a, (p, load) in spec.items()
+    ]
+    storage.write_parquet(pd.concat(frames, ignore_index=True), folder / "prices_hourly.parquet")
+    shares = {"IT": [True, False, True], "ES": [False, False, False], "FR": [True, True, True]}
+    gas = pd.concat(
+        [
+            pd.DataFrame(
+                {
+                    "area": a,
+                    "timestamp": ts,
+                    "local_date": pd.to_datetime(["2025-12-30", "2025-12-31", "2026-01-02"]),
+                    "influenced": flags,
+                }
+            )
+            for a, flags in shares.items()
+        ],
+        ignore_index=True,
+    )
+    storage.write_parquet(gas, folder / "gas_influence_hourly.parquet")
+
+
+def _europe_page() -> AppTest:
+    return AppTest.from_file(str(APP / "pages" / "5_Europe.py"), default_timeout=60)
+
+
+def test_europe_headline_tables_and_chart_values(metrics_fixture) -> None:
+    _europe_tables()
+    at = _europe_page().run()
+    assert not at.exception
+    # IT load-weighted (100*1000 + 200*3000) / 4000 = 175; ES 75 -> +133%; simple 150 vs 75 -> +100%
+    assert "Italy paid 133% more than Spain in 2025" in [h.value for h in at.header]
+    assert any("On simple means the difference is +100%" in c.value for c in at.caption)
+    assert any("simple mean 143.4 against Ember's 143" in c.value for c in at.caption)
+    table = at.dataframe[0].value
+    italy = table[table["Country"] == "Italy"].iloc[0]
+    assert (italy["Load-weighted (EUR/MWh)"], italy["Simple mean (EUR/MWh)"]) == (
+        "€175.0",
+        "€150.0",
+    )
+    assert italy["Headline basis"] == "load-weighted"
+    france = table[table["Country"] == "France"].iloc[0]
+    assert france["Load-weighted (EUR/MWh)"] == "n/a"
+    assert france["Simple mean (EUR/MWh)"] == "€90.0"
+    assert france["Headline basis"] == "simple mean"
+    charts_ = at.get("plotly_chart")
+    assert len(charts_) == 2
+    line = {str(t["name"]): _decode(t["y"]) for t in json.loads(charts_[0].proto.spec)["data"]}
+    assert line["Italy"] == [pytest.approx(175.0), pytest.approx(300.0)]
+    assert line["Spain"] == [pytest.approx(75.0), pytest.approx(60.0)]
+    assert line["France"] == [pytest.approx(90.0), pytest.approx(90.0)]
+    spec = json.loads(charts_[1].proto.spec)
+    bars = {str(t["name"]): _decode(t["y"]) for t in spec["data"]}
+    # 2025 is the latest full year: IT 1 of 2 hours influenced, ES 0, FR 2 of 2
+    assert bars == {"France": [100.0], "Italy": [50.0], "Spain": [0.0]}
+    assert "2025" in spec["layout"]["title"]["text"]
+
+
+def test_europe_without_spain_uses_neutral_headline(metrics_fixture) -> None:
+    _europe_tables(with_spain=False)
+    at = _europe_page().run()
+    assert not at.exception
+    assert "Italy's average day-ahead price was €175/MWh in 2025" in [h.value for h in at.header]
+
+
+def test_europe_empty_table_shows_info(metrics_fixture) -> None:
+    _europe_tables()
+    folder = paths.processed_dir() / "metrics"
+    prices = pd.read_parquet(folder / "prices_hourly.parquet")
+    storage.write_parquet(prices.iloc[:0], folder / "prices_hourly.parquet")
+    at = _europe_page().run()
+    assert not at.exception
+    assert any("No Italian price data" in i.value for i in at.info)
