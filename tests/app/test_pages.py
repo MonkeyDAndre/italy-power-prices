@@ -245,3 +245,75 @@ def test_gas_cost_subtitle_names_worldbank_source(metrics_fixture) -> None:
     assert not at.exception
     titles = " ".join(str(c.proto.spec) for c in at.get("plotly_chart"))
     assert "World Bank monthly average" in titles
+
+
+def _window_tables() -> None:
+    folder = paths.processed_dir() / "metrics"
+    month = pd.Timestamp("2026-03-01")
+    rows = []
+    for area, solar in (("IT", 60.0), ("ES", 80.0), ("IT_SUD", 50.0)):
+        for window, price, zero in (
+            ("gas_peak", 100.0, 0),
+            ("solar", solar, 5),
+            ("other", 90.0, 0),
+        ):
+            rows.append(
+                {
+                    "area": area,
+                    "month": month,
+                    "window": window,
+                    "intervals": 100,
+                    "price_eur_mwh": price,
+                    "zero_or_negative": zero,
+                }
+            )
+    storage.write_parquet(pd.DataFrame(rows), folder / "hour_windows_monthly.parquet")
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": ["IT", "IT", "ES", "ES"],
+                "month": month,
+                "mix_class": ["gas_dependent", "solar_rich"] * 2,
+                "intervals": 10,
+                "price_eur_mwh": [100.0, 50.0, 90.0, 40.0],
+            }
+        ),
+        folder / "mix_classes_monthly.parquet",
+    )
+
+
+def _solar_page() -> AppTest:
+    return AppTest.from_file(str(APP / "pages" / "2_Gas_vs_solar_hours.py"), default_timeout=60)
+
+
+def test_gas_vs_solar_page_renders_computed_headline(metrics_fixture) -> None:
+    _window_tables()
+    at = _solar_page().run()
+    assert not at.exception
+    headers = [h.value for h in at.header]
+    assert (
+        "In 2026 to date, solar hours were 40% cheaper than gas-peak hours in Italy, "
+        "against 20% in Spain" in headers
+    )
+    assert len(at.get("plotly_chart")) >= 3
+
+
+def test_gas_vs_solar_page_empty_table_shows_info(metrics_fixture) -> None:
+    _window_tables()
+    folder = paths.processed_dir() / "metrics"
+    windows = pd.read_parquet(folder / "hour_windows_monthly.parquet")
+    storage.write_parquet(windows.iloc[:0], folder / "hour_windows_monthly.parquet")
+    at = _solar_page().run()
+    assert not at.exception
+    assert any("No hour window data" in i.value for i in at.info)
+
+
+def test_gas_vs_solar_page_nan_prices_show_na(metrics_fixture) -> None:
+    _window_tables()
+    folder = paths.processed_dir() / "metrics"
+    windows = pd.read_parquet(folder / "hour_windows_monthly.parquet")
+    windows.loc[windows["window"] == "solar", "price_eur_mwh"] = float("nan")
+    storage.write_parquet(windows, folder / "hour_windows_monthly.parquet")
+    at = _solar_page().run()
+    assert not at.exception
+    assert any("n/a cheaper" in h.value for h in at.header)
