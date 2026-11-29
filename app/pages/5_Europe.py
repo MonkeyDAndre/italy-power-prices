@@ -146,7 +146,7 @@ else:
     monthly["primary"] = monthly["weighted"].where(monthly["weighted"].notna(), monthly["simple"])
     monthly["order"] = monthly["area"].map({a: i for i, a in enumerate(shown)})
     monthly = monthly.sort_values(["order", "month"]).drop(columns="order")
-    st.plotly_chart(
+    charts.show_chart(
         charts.line(
             monthly,
             "month",
@@ -158,7 +158,14 @@ else:
             "EUR/MWh",
             colors=theme.AREA_COLORS,
         ),
-        width="stretch",
+        monthly.rename(
+            columns={
+                "primary": "price_primary_eur_mwh",
+                "weighted": "price_load_weighted_eur_mwh",
+                "simple": "price_simple_mean_eur_mwh",
+            }
+        ),
+        "europe_monthly_prices",
     )
 
 # 3. Gas-influenced share
@@ -189,7 +196,7 @@ else:
         st.info("No gas-influence data for this year.")
     else:
         share["country"] = share["area"].map(label)
-        st.plotly_chart(
+        charts.show_chart(
             charts.bars(
                 share,
                 "country",
@@ -202,7 +209,10 @@ else:
                 colors=theme.AREA_COLORS,
                 barmode="overlay",
             ),
-            width="stretch",
+            share[["area", "country", "share", "hours"]].rename(
+                columns={"share": "share_of_hours_pct"}
+            ),
+            "europe_gas_influenced_share",
         )
         st.caption(
             "The same daily gas power cost is applied to every country, so the shares are "
@@ -216,19 +226,3 @@ st.caption(
     "simple mean 143.4 against Ember's 143 (load-weighted 145.2). The dashboard shows the "
     "load-weighted value as primary and the simple mean alongside (see methodology)."
 )
-
-# 5. CSV
-if not monthly.empty:
-    out = monthly.rename(
-        columns={
-            "primary": "price_primary_eur_mwh",
-            "weighted": "price_load_weighted_eur_mwh",
-            "simple": "price_simple_mean_eur_mwh",
-        }
-    )
-    st.download_button(
-        "Download monthly average prices (CSV)",
-        out.to_csv(index=False).encode("utf-8"),
-        file_name="europe_monthly_prices.csv",
-        mime="text/csv",
-    )

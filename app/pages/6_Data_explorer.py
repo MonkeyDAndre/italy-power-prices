@@ -17,8 +17,19 @@ from italy_power.metrics.build import METRIC_TABLES
 st.set_page_config(page_title="Data explorer", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform, EEX, World Bank; author's calculations"
 DISPLAY_ROWS = 5_000
-EXPORT_ROWS = int(os.environ.get("EXPLORER_EXPORT_ROWS", "500000"))
+DEFAULT_EXPORT_ROWS = 500_000
 TIME_COLUMNS = ("timestamp", "local_date", "date", "month")
+
+
+def export_rows(raw: str | None) -> int:
+    """Row cap for the CSV: the default on a missing or non-numeric value, at least 1."""
+    try:
+        return max(1, int(str(raw).strip()))
+    except ValueError:
+        return DEFAULT_EXPORT_ROWS
+
+
+EXPORT_ROWS = export_rows(os.environ.get("EXPLORER_EXPORT_ROWS"))
 
 
 def quote(identifier: str) -> str:
@@ -132,7 +143,7 @@ else:
             st.info("No values to chart for these columns.")
         else:
             by_area = "area" in plot.columns and (plot["area"] != plot["area"].iloc[0]).any()
-            st.plotly_chart(
+            charts.show_chart(
                 charts.line(
                     plot,
                     x,
@@ -144,7 +155,8 @@ else:
                     y,
                     colors=theme.AREA_COLORS,
                 ),
-                width="stretch",
+                plot,
+                f"{table}_quick_chart",
             )
 
 # CSV of the filtered rows

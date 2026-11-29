@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd
 import streamlit as st
-from components import benchmarks, charts, data, filters, theme
+from components import benchmarks, charts, data, filters, theme, titles
 
 st.set_page_config(page_title="Gas hours vs solar hours", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform; author's calculations"
@@ -72,6 +72,20 @@ def interval_means(start: object, end: object, areas: list[str]) -> pd.DataFrame
     )
 
 
+def gap_title(subject: str, solar_label: str, gas_label: str, solar: float, gas: float) -> str:
+    """Title stating whether the solar-side price was below or above the gas-side price."""
+    neutral = f"{subject}: {solar_label} and {gas_label} prices"
+    if pd.isna(solar) or pd.isna(gas) or gas <= 0:
+        return neutral
+    return titles.compare(
+        solar,
+        gas,
+        f"{subject}: {solar_label} prices were {solar / gas - 1:.0%} above {gas_label} prices",
+        f"{subject}: {solar_label} prices were {1 - solar / gas:.0%} below {gas_label} prices",
+        neutral,
+    )
+
+
 def solar_discounts(frame: pd.DataFrame, column: str) -> dict[str, float]:
     if frame.empty:
         return {}
@@ -119,19 +133,36 @@ else:
     order = list(WINDOW_LABELS)
     win = win.sort_values("window", key=lambda s: s.map(order.index))
     win["label"] = win["window"].map(WINDOW_LABELS)
-    st.plotly_chart(
+    focus = titles.focus_area(list(win["area"].unique()))
+    by_window = win[win["area"] == focus].set_index("window")["weighted"] if focus else None
+    win_title = "Average day-ahead price by hour window"
+    if by_window is not None:
+        win_title = gap_title(
+            theme.AREA_LABELS.get(str(focus), str(focus)),
+            "solar-hour",
+            "gas-peak",
+            by_window.get("solar", NAN),
+            by_window.get("gas_peak", NAN),
+        )
+    charts.show_chart(
         charts.bars(
             win,
             "label",
             "weighted",
             "area",
-            "Midday solar hours are cheaper than evening gas hours",
+            win_title,
             "Load-weighted average day-ahead price by hour window, €/MWh",
             SOURCE,
             "€/MWh",
             colors=theme.AREA_COLORS,
         ),
-        width="stretch",
+        win.drop(columns="label").rename(
+            columns={
+                "weighted": "price_load_weighted_eur_mwh",
+                "simple": "price_simple_mean_eur_mwh",
+            }
+        ),
+        "gas_vs_solar_window_prices",
     )
     shown = win.pivot_table(index="label", columns="area", values=["weighted", "simple"])
     shown = shown.reindex(list(WINDOW_LABELS.values())).dropna(how="all")
@@ -160,20 +191,21 @@ monthly = data.query(
 if monthly.empty:
     st.info("No monthly discount for this selection.")
 else:
-    st.plotly_chart(
+    charts.show_chart(
         charts.line(
             monthly,
             "month",
             "discount",
             "area",
-            "The solar-hour discount changes with the seasons",
+            "Monthly discount of solar hours against gas-peak hours",
             "Monthly discount of solar-hour price against gas-peak price (1 - solar / gas peak)",
             SOURCE,
             "Discount",
             colors=theme.AREA_COLORS,
             percent=True,
         ),
-        width="stretch",
+        monthly.rename(columns={"discount": "discount_share"}),
+        "gas_vs_solar_monthly_discount",
     )
 
 # 4. Mix classes
@@ -194,19 +226,35 @@ if mix.empty:
 else:
     mix["label"] = mix["mix_class"].map(MIX_LABELS).fillna(mix["mix_class"])
     mix = mix.sort_values("label")
-    st.plotly_chart(
+    mix_focus = titles.focus_area(list(mix["area"].unique()))
+    mix_prices = (
+        mix[mix["area"] == mix_focus].set_index("mix_class")["price"] if mix_focus else None
+    )
+    mix_title = "Average price by generation-mix class"
+    if mix_prices is not None:
+        mix_title = gap_title(
+            theme.AREA_LABELS.get(str(mix_focus), str(mix_focus)),
+            "solar-rich",
+            "gas-dependent",
+            mix_prices.get("solar_rich", NAN),
+            mix_prices.get("gas_dependent", NAN),
+        )
+    charts.show_chart(
         charts.bars(
             mix,
             "label",
             "price",
             "area",
-            "Solar-rich hours are cheaper than gas-dependent hours",
+            mix_title,
             "Interval-weighted average price by generation-mix class, €/MWh",
             SOURCE,
             "€/MWh",
             colors=theme.AREA_COLORS,
         ),
-        width="stretch",
+        mix.drop(columns="label").rename(
+            columns={"price": "price_eur_mwh", "simple": "price_simple_mean_eur_mwh"}
+        ),
+        "gas_vs_solar_mix_classes",
     )
     st.caption(
         "The mix table carries no load, so the primary value weights monthly means by the number "
@@ -250,7 +298,7 @@ else:
             "year",
             "intervals_at_or_below_zero",
             "area",
-            "Zero and negative prices in solar hours are concentrated in a few areas",
+            "Intervals at or below zero in solar hours, by year and area",
             "Hourly intervals with price at or below zero in solar hours (07-15), by year; "
             "the latest year may be incomplete",
             SOURCE,
@@ -258,7 +306,7 @@ else:
             colors=theme.AREA_COLORS,
         )
         fig.update_traces(hovertemplate="%{y:,.0f}")
-        st.plotly_chart(fig, width="stretch")
+        charts.show_chart(fig, zero, "gas_vs_solar_zero_negative_prices")
 
 # 6. Weekday / weekend
 st.subheader("Weekdays and weekends")
@@ -294,12 +342,3 @@ st.markdown(
 # 8. Benchmark
 benchmarks.panel(["R3"])
 st.caption("This benchmark's source value is under verification (see methodology).")
-
-# 9. CSV
-if not win.empty:
-    st.download_button(
-        "Download window prices (CSV)",
-        win.drop(columns="label").to_csv(index=False).encode("utf-8"),
-        file_name="gas_vs_solar_hours.csv",
-        mime="text/csv",
-    )

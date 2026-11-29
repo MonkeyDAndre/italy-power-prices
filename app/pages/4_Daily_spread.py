@@ -109,7 +109,7 @@ monthly = (
 if monthly.empty:
     st.info("No spread data for this selection.")
 else:
-    st.plotly_chart(
+    charts.show_chart(
         charts.line(
             monthly,
             "month",
@@ -121,7 +121,8 @@ else:
             "EUR/MWh",
             colors=theme.AREA_COLORS,
         ),
-        width="stretch",
+        monthly,
+        "daily_spread_monthly",
     )
 
 # 3. Distribution
@@ -141,7 +142,7 @@ else:
             )
         )
     fig.update_yaxes(title="EUR/MWh")
-    st.plotly_chart(
+    charts.show_chart(
         charts.finish(
             fig,
             f"Daily spreads by area, {start:%b %Y} to {end:%b %Y}",
@@ -149,7 +150,8 @@ else:
             SOURCE,
             hovermode="closest",
         ),
-        width="stretch",
+        box_data[["area", "local_date", "spread_eur_mwh"]],
+        "daily_spread_distribution",
     )
 
 # 4. Spread vs solar share, one area at a time
@@ -198,7 +200,7 @@ else:
         corr = "correlation n/a"
     fig.update_xaxes(title="Daily solar share of generation", tickformat=".0%")
     fig.update_yaxes(title="EUR/MWh")
-    st.plotly_chart(
+    charts.show_chart(
         charts.finish(
             fig,
             f"Daily spread against solar share, {label(scatter_area)}",
@@ -206,7 +208,8 @@ else:
             SOURCE,
             hovermode="closest",
         ),
-        width="stretch",
+        pts[["area", "local_date", "solar_share_daily", "spread_eur_mwh"]],
+        "daily_spread_vs_solar_share",
     )
 
 # 5. Battery arbitrage
@@ -229,7 +232,7 @@ for column, name in (("arbitrage_2h_eur_mw", "2 h"), ("arbitrage_4h_eur_mw", "4 
     if annual.empty:
         st.info(f"No {name} arbitrage data for this selection.")
         continue
-    st.plotly_chart(
+    charts.show_chart(
         charts.bars(
             annual,
             "year",
@@ -241,7 +244,8 @@ for column, name in (("arbitrage_2h_eur_mw", "2 h"), ("arbitrage_4h_eur_mw", "4 
             "EUR per MW per year",
             colors=theme.AREA_COLORS,
         ),
-        width="stretch",
+        annual.rename(columns={"value": "arbitrage_value_eur_per_mw"}),
+        f"daily_spread_{column}",
     )
 profitable = (
     arb.dropna(subset=["arbitrage_2h_eur_mw", "arbitrage_4h_eur_mw"])
@@ -303,12 +307,3 @@ else:
 
 # 6. Benchmarks
 benchmarks.panel(["R1", "R2"])
-
-# 7. CSV
-if not monthly.empty:
-    st.download_button(
-        "Download monthly mean spread (CSV)",
-        monthly.to_csv(index=False).encode("utf-8"),
-        file_name="daily_spread_monthly.csv",
-        mime="text/csv",
-    )

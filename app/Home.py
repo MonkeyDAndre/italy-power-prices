@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pandas as pd
 import streamlit as st
-from components import charts, data, theme
+from components import charts, data, theme, titles
 
 st.set_page_config(page_title="Italy's power prices", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform; author's calculations"
@@ -37,12 +37,32 @@ def pct(value: float, digits: int = 0) -> str:
     return "n/a" if pd.isna(value) else f"{value:.{digits}%}"
 
 
+def eur(value: float) -> str:
+    return "n/a" if pd.isna(value) else f"€{value:,.0f}/MWh"
+
+
+def price_title(monthly: pd.DataFrame) -> str:
+    """Message title comparing the mean monthly price of Italy and Spain in the plotted data."""
+    means = monthly.groupby("area")["price"].mean()
+    it, es = means.get("IT", float("nan")), means.get("ES", float("nan"))
+    if pd.isna(it) or pd.isna(es) or es <= 0:
+        return "Monthly average day-ahead price, Italy and Spain"
+    gap = abs(it / es - 1)
+    word = titles.compare(it, es, "above", "below", "same")
+    if word == "same":
+        return "Italian power averaged the same as Spain's"
+    return f"Italian power averaged {gap:.0%} {word} Spain's"
+
+
 st.title("Italy's power prices: gas, solar and the evening peak")
 st.caption(
     "Personal project, not affiliated with or endorsed by any employer. Uses only public data."
 )
 
 latest = data.query("SELECT max(local_date) AS d FROM gas_influence_hourly")["d"].iloc[0]
+if pd.isna(latest):
+    st.info("No gas influence data available.")
+    st.stop()
 last_days = data.query(
     "SELECT year(local_date) AS y, max(local_date) AS last FROM gas_influence_hourly GROUP BY y"
 )
@@ -55,17 +75,17 @@ kpi = kpis(year)
 label = f"{year}" if not partial_only else f"{year} to date"
 
 c1, c2, c3, c4 = st.columns(4)
-c1.metric(f"Average price {label} (load-weighted)", f"€{kpi['price']:,.0f}/MWh")
+c1.metric(f"Average price {label} (load-weighted)", eur(kpi["price"]))
 c2.metric(f"Hours set at or above gas power cost, {label}", pct(kpi["influence"]))
-c3.metric(f"Average daily price spread, {label}", f"€{kpi['spread']:,.0f}/MWh")
+c3.metric(f"Average daily price spread, {label}", eur(kpi["spread"]))
 c4.metric(f"Batteries' share of evening-peak demand, {label}", pct(kpi["battery"], 1))
 
-caption = f"Simple (unweighted) mean of the Italian price {label}: €{kpi['simple_price']:,.0f}/MWh."
+caption = f"Simple (unweighted) mean of the Italian price {label}: {eur(kpi['simple_price'])}."
 if ytd_year is not None:
     ytd = kpis(ytd_year)
     caption += (
-        f" Year to date {ytd_year}: price €{ytd['price']:,.0f}/MWh, "
-        f"gas-influenced {pct(ytd['influence'])}, spread €{ytd['spread']:,.0f}/MWh, "
+        f" Year to date {ytd_year}: price {eur(ytd['price'])}, "
+        f"gas-influenced {pct(ytd['influence'])}, spread {eur(ytd['spread'])}, "
         f"batteries {pct(ytd['battery'], 1)}."
     )
 st.caption(caption)
@@ -78,19 +98,20 @@ monthly = data.query(
     GROUP BY ALL ORDER BY month
     """
 )
-st.plotly_chart(
+charts.show_chart(
     charts.line(
         monthly,
         "month",
         "price",
         "area",
-        "Italian power stays far above Spain's",
+        price_title(monthly),
         "Monthly average day-ahead price, load-weighted, €/MWh",
         SOURCE,
         "€/MWh",
         colors=theme.AREA_COLORS,
     ),
-    width="stretch",
+    monthly.rename(columns={"price": "price_eur_mwh"}),
+    "home_monthly_prices",
 )
 
 st.subheader("Explore")

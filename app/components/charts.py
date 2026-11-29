@@ -4,8 +4,23 @@ from __future__ import annotations
 
 import pandas as pd
 import plotly.graph_objects as go
+import streamlit as st
 
 from components import theme
+
+
+def show_chart(fig: go.Figure, df: pd.DataFrame, name: str) -> None:
+    """Render a chart followed by its data table and CSV download (`name` must be unique)."""
+    st.plotly_chart(fig, width="stretch")
+    with st.expander("Data"):
+        st.dataframe(df, hide_index=True, width="stretch")
+        st.download_button(
+            "Download CSV",
+            df.to_csv(index=False).encode("utf-8"),
+            file_name=f"{name}.csv",
+            mime="text/csv",
+            key=f"download_{name}",
+        )
 
 
 def finish(
@@ -62,7 +77,7 @@ def line(  # noqa: PLR0917
             go.Scatter(
                 x=part[x],
                 y=part[y],
-                mode="lines",
+                mode="lines+markers" if len(part) == 1 else "lines",
                 name=name,
                 line={"width": 2, "color": (colors or {}).get(str(key), theme.CATEGORICAL[0])},
                 hovertemplate="%{y:.1%}" if percent else "%{y:,.1f}",

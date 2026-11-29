@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd
 import streamlit as st
-from components import benchmarks, charts, data, filters, theme
+from components import benchmarks, charts, data, filters, theme, titles
 
 from italy_power import config
 
@@ -97,7 +97,7 @@ monthly = data.query(
     SELECT area, month, {SHARES_SQL}
     FROM evening_peak_daily
     WHERE local_date BETWEEN ? AND ? AND area IN ({marks(areas)})
-    GROUP BY area, month ORDER BY month
+    GROUP BY area, month ORDER BY month, area
     """,
     [start, end, *areas],
 )
@@ -109,22 +109,30 @@ for column, name, text in (
     if part.empty:
         st.info(f"No {name} data for this selection.")
         continue
-    last = part.iloc[-1]
-    st.plotly_chart(
+    focus = titles.focus_area(list(part["area"].unique()), config.ITALY)
+    if focus is None:
+        share_title = f"Monthly {name} share of evening-peak demand, by area"
+    else:
+        last = part[part["area"] == focus].iloc[-1]
+        share_title = (
+            f"{text} supplied {pct(last[column], 1)} of {label(focus)}'s evening "
+            f"peak in {last['month']:%B %Y}"
+        )
+    charts.show_chart(
         charts.line(
             part,
             "month",
             column,
             "area",
-            f"{text} supplied {pct(last[column], 1)} of {label(str(last['area']))}'s evening "
-            f"peak in {last['month']:%B %Y}",
+            share_title,
             f"Monthly {name} share of 19-20h demand, ratio of sums",
             SOURCE,
             "Share of demand",
             colors=theme.AREA_COLORS,
             percent=True,
         ),
-        width="stretch",
+        part[["area", "month", column]].rename(columns={column: f"{name}_share_of_demand"}),
+        f"evening_peak_{name}_share",
     )
 
 # 3. Duck curve
@@ -142,7 +150,8 @@ if profile_areas:
     year_sel = c2.selectbox("Year", years, index=len(years) - 1, key="duck_year")
     present = set(area_rows["season"])
     seasons = [s for s in SEASON_ORDER if s in present] or sorted(present)
-    season_sel = c3.selectbox("Season", seasons, index=len(seasons) - 1, key="duck_season")
+    default_season = seasons.index("summer") if "summer" in seasons else len(seasons) - 1
+    season_sel = c3.selectbox("Season", seasons, index=default_season, key="duck_season")
     profile = data.query(
         "SELECT * FROM daily_profile_seasonal WHERE area = ? AND year = ? AND season = ? "
         "ORDER BY local_hour",
@@ -166,7 +175,11 @@ else:
         colors=dict(PROFILE_SERIES.values()),
     )
     fig.update_xaxes(title="Local hour (hour beginning)", dtick=2)
-    st.plotly_chart(fig, width="stretch")
+    charts.show_chart(
+        fig,
+        profile[["local_hour", *shown]].rename(columns={"local_hour": "local_hour_beginning"}),
+        "evening_peak_daily_profile",
+    )
     if "battery_mw" not in shown:
         st.caption("Battery discharge is not reported for this selection.")
 
@@ -208,7 +221,11 @@ else:
         colors=year_colors,
     )
     fig.update_xaxes(categoryorder="array", categoryarray=MONTH_NAMES)
-    st.plotly_chart(fig, width="stretch")
+    charts.show_chart(
+        fig,
+        ramp[["year", "month", "ramp_mw_per_hour"]],
+        "evening_peak_ramp",
+    )
 
 # 5. Explanation
 st.subheader("How to read this")
@@ -224,12 +241,3 @@ st.markdown(
 
 # 6. Benchmarks
 benchmarks.panel(["R4", "R5", "R6a", "R6b"])
-
-# 7. CSV
-if not monthly.empty:
-    st.download_button(
-        "Download monthly shares (CSV)",
-        monthly.to_csv(index=False).encode("utf-8"),
-        file_name="evening_peak_monthly_shares.csv",
-        mime="text/csv",
-    )

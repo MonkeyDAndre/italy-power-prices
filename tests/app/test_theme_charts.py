@@ -1,5 +1,6 @@
 import pandas as pd
-from components import charts, theme
+from components import charts, theme, titles
+from streamlit.testing.v1 import AppTest
 
 ZONES = ["IT", "IT_NORD", "IT_CNOR", "IT_CSUD", "IT_SUD", "IT_CALA", "IT_SICI", "IT_SARD"]
 
@@ -52,3 +53,47 @@ def test_hovermode_per_chart_type() -> None:
     assert charts.bars(df, "x", "y", None, "t", "s", "src", "Y").layout.hovermode == "closest"
     hm = pd.DataFrame([[0.1, 0.9], [0.5, 0.4]], index=["a", "b"], columns=[0, 1])
     assert charts.heatmap(hm, "t", "s", "src", "Share").layout.hovermode == "closest"
+
+
+def test_line_draws_markers_for_single_point_series() -> None:
+    df = pd.DataFrame(
+        {
+            "x": pd.to_datetime(["2026-01-01", "2026-02-01", "2026-01-01"]),
+            "y": [1.0, 2.0, 3.0],
+            "g": ["a", "a", "b"],
+        }
+    )
+    fig = charts.line(df, "x", "y", "g", "t", "s", "src", "Y")
+    modes = {t.name: t.mode for t in fig.data}
+    assert modes == {"a": "lines", "b": "lines+markers"}
+
+
+def test_compare_wording_follows_the_values() -> None:
+    args = ("above", "below", "same")
+    assert titles.compare(2.0, 1.0, *args) == "above"
+    assert titles.compare(1.0, 2.0, *args) == "below"
+    assert titles.compare(1.0, 1.0, *args) == "same"
+    assert titles.compare(float("nan"), 1.0, *args) == "same"
+    assert titles.focus_area(["ES", "IT"]) == "IT"
+    assert titles.focus_area(["ES"]) == "ES"
+    assert titles.focus_area(["ES", "FR"]) is None
+
+
+def _show_chart_app() -> None:
+    import pandas as pd  # noqa: PLC0415
+    import plotly.graph_objects as go  # noqa: PLC0415
+    from components import charts  # noqa: PLC0415
+
+    frame = pd.DataFrame({"month": ["2026-01", "2026-02"], "price_eur_mwh": [1.5, 2.5]})
+    charts.show_chart(go.Figure(go.Scatter(x=[1, 2], y=[1, 2])), frame, "demo")
+
+
+def test_show_chart_renders_chart_expander_table_and_csv() -> None:
+    at = AppTest.from_function(_show_chart_app).run()
+    assert not at.exception
+    assert len(at.get("plotly_chart")) == 1
+    assert [e.label for e in at.expander] == ["Data"]
+    assert at.dataframe[0].value["price_eur_mwh"].tolist() == [1.5, 2.5]
+    buttons = at.get("download_button")
+    assert len(buttons) == 1
+    assert buttons[0].proto.label == "Download CSV"

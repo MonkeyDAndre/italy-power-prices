@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from components import benchmarks, charts, data, filters, theme
+from components import benchmarks, charts, data, filters, theme, titles
 
 st.set_page_config(page_title="Gas influence", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform, EEX, World Bank; author's calculations"
@@ -97,20 +97,28 @@ monthly = data.query(
 if monthly.empty:
     st.info("No data for this selection.")
 else:
-    st.plotly_chart(
+    it_share = monthly.loc[monthly["area"] == "IT", "share"].mean()
+    monthly_title = (
+        "Share of intervals with price at or above gas power cost, by month"
+        if pd.isna(it_share)
+        else f"Gas set the price in {pct(it_share)} of Italian {unit_word} intervals "
+        "in the selected period"
+    )
+    charts.show_chart(
         charts.line(
             monthly,
             "month",
             "share",
             "area",
-            "Gas sets the price in a large share of Italian hours",
+            monthly_title,
             f"Monthly share of {unit_word} intervals with price at or above gas power cost",
             SOURCE,
             "Share of intervals",
             colors=theme.AREA_COLORS,
             percent=True,
         ),
-        width="stretch",
+        monthly.rename(columns={"share": "share_of_intervals"}),
+        "gas_influence_monthly",
     )
 
 # 3. Heatmap
@@ -132,15 +140,16 @@ if hm.empty:
     st.info("No data for this selection.")
 else:
     grid = hm.pivot_table(index="month", columns="local_hour", values="share").sort_index()
-    st.plotly_chart(
+    charts.show_chart(
         charts.heatmap(
             grid,
-            f"{theme.AREA_LABELS.get(hm_area, hm_area)}: when gas sets the price",
+            f"{theme.AREA_LABELS.get(hm_area, hm_area)}: share of gas-set prices by month and hour",
             f"Share of {unit_word} intervals at or above gas power cost, by month and local hour",
             SOURCE,
             "Share",
         ),
-        width="stretch",
+        grid.rename(columns=lambda h: f"share_hour_{h}").reset_index(),
+        "gas_influence_heatmap",
     )
 
 # 4. Gap distribution
@@ -187,14 +196,15 @@ else:
         )
     )
     fig.update_yaxes(title="€/MWh")
-    st.plotly_chart(
+    charts.show_chart(
         charts.finish(
             fig,
-            f"{theme.AREA_LABELS.get(gap_area, gap_area)}: prices move around the gas power cost",
+            f"{theme.AREA_LABELS.get(gap_area, gap_area)}: hourly price minus gas power cost",
             "Monthly median and 10th-90th percentile of hourly price minus gas power cost, €/MWh",
             SOURCE,
         ),
-        width="stretch",
+        gap.rename(columns={"q10": "q10_eur_mwh", "q50": "median_eur_mwh", "q90": "q90_eur_mwh"}),
+        "gas_influence_gap",
     )
 
 # 4b. Gas power cost
@@ -247,15 +257,16 @@ else:
         switch = " Gas price source: World Bank monthly average."
     else:
         switch = ""
-    st.plotly_chart(
+    charts.show_chart(
         charts.finish(
             fig,
-            "The gas power cost moves with gas and carbon prices",
+            "Gas power cost, daily and monthly mean",
             "Daily gas power cost (gas / 0.5 + 0.37 x carbon + 2), €/MWh, with monthly mean."
             + switch,
             SOURCE,
         ),
-        width="stretch",
+        cost.rename(columns={"srmc_eur_mwh": "gas_power_cost_eur_mwh"}),
+        "gas_power_cost_daily",
     )
 
 # 5. Wind + solar bins
@@ -282,13 +293,25 @@ else:
     if ws.empty:
         st.info("No wind and solar data for this selection.")
     else:
+        focus = titles.focus_area(list(ws["area"].unique()))
+        edge = (
+            ws[ws["area"] == focus].sort_values("bin")["share"] if focus else ws.iloc[:0]["share"]
+        )
         ws["bin"] = ws["bin"].apply(lambda b: f"{b:.0%}-{b + 0.1:.0%}")
+        name = theme.AREA_LABELS.get(str(focus), str(focus))
+        ws_title = titles.compare(
+            edge.iloc[-1] if len(edge) > 1 else float("nan"),
+            edge.iloc[0] if len(edge) > 1 else float("nan"),
+            f"{name}: gas sets the price more often when wind and solar supply more",
+            f"{name}: gas sets the price less often when wind and solar supply more",
+            "Share of gas-set intervals by wind and solar share of generation",
+        )
         fig = charts.bars(
             ws,
             "bin",
             "share",
             "area",
-            "More wind and solar, less gas-set prices",
+            ws_title,
             f"Share of intervals at or above gas power cost, by wind+solar share of "
             f"generation (deciles), {ws_year}",
             SOURCE,
@@ -297,7 +320,11 @@ else:
         )
         fig.update_yaxes(tickformat=".0%")
         fig.update_traces(hovertemplate="%{y:.1%}")
-        st.plotly_chart(fig, width="stretch")
+        charts.show_chart(
+            fig,
+            ws.rename(columns={"bin": "wind_solar_share_bin", "share": "share_of_intervals"}),
+            "gas_influence_wind_solar",
+        )
 
 # 6. Sensitivity
 st.subheader("Sensitivity to assumptions")
@@ -334,12 +361,3 @@ st.markdown(
 
 # 8. Benchmarks
 benchmarks.panel(["R9a", "R9b"])
-
-# 9. CSV
-if not monthly.empty:
-    st.download_button(
-        "Download monthly shares (CSV)",
-        monthly.to_csv(index=False).encode("utf-8"),
-        file_name="gas_influence_monthly.csv",
-        mime="text/csv",
-    )
