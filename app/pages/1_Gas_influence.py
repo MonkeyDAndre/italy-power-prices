@@ -43,7 +43,8 @@ def share_for(year: int, areas: list[str]) -> pd.DataFrame:
 def avg_prices(year: int, area: str) -> tuple[float, float]:
     row = data.query(
         """
-        SELECT sum(price_eur_mwh * load_mw) / sum(load_mw) AS weighted,
+        SELECT sum(price_eur_mwh * load_mw)
+                 / nullif(sum(load_mw) FILTER (WHERE price_eur_mwh IS NOT NULL), 0) AS weighted,
                avg(price_eur_mwh) AS simple
         FROM prices_hourly WHERE area = ? AND year(timezone('Europe/Rome', timestamp)) = ?
         """,

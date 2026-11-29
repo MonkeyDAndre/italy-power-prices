@@ -109,16 +109,20 @@ year = max(full_years) if full_years else years_present[-1]
 year_label = f"{year}" if year in full_years else f"{year} to date"
 
 y_start, y_end = f"{year}-01-01", f"{year}-12-31"
-head = solar_discounts(interval_means(y_start, y_end, ["IT", "ES"]), "price")
+head_simple = solar_discounts(interval_means(y_start, y_end, ["IT", "ES"]), "price")
 head_w = solar_discounts(window_prices(y_start, y_end, ["IT", "ES"]), "weighted")
+# Load-weighted is primary (as the bars below); simple mean only where an area has no load data.
+head = {
+    a: head_w[a] if pd.notna(head_w.get(a, NAN)) else head_simple.get(a, NAN) for a in ("IT", "ES")
+}
 st.header(
-    f"In {year_label}, solar hours were {pct(head.get('IT', NAN))} cheaper than gas-peak hours "
-    f"in Italy, against {pct(head.get('ES', NAN))} in Spain"
+    f"In {year_label}, solar hours were {pct(head['IT'])} cheaper than gas-peak hours "
+    f"in Italy, against {pct(head['ES'])} in Spain"
 )
 st.caption(
     "Discount of solar hours (07-15) against gas-peak hours (00-05 and 17-22), "
-    "interval-weighted mean price per window. Load-weighted: "
-    f"Italy {pct(head_w.get('IT', NAN))}, Spain {pct(head_w.get('ES', NAN))}."
+    "load-weighted mean price per window. On a simple mean: "
+    f"Italy {pct(head_simple.get('IT', NAN))}, Spain {pct(head_simple.get('ES', NAN))}."
 )
 
 flt = filters.sidebar(["IT", "ES"])

@@ -16,7 +16,9 @@ SOURCE = "Source: ENTSO-E Transparency Platform; author's calculations"
 
 KPI_SQL = """
     SELECT
-      (SELECT sum(price_eur_mwh * load_mw) / sum(load_mw) FROM prices_hourly
+      (SELECT sum(price_eur_mwh * load_mw)
+              / nullif(sum(load_mw) FILTER (WHERE price_eur_mwh IS NOT NULL), 0)
+         FROM prices_hourly
         WHERE area = 'IT' AND year(timezone('Europe/Rome', timestamp)) = ?) AS price,
       (SELECT avg(price_eur_mwh) FROM prices_hourly
         WHERE area = 'IT' AND year(timezone('Europe/Rome', timestamp)) = ?) AS simple_price,
@@ -57,9 +59,10 @@ def price_title(monthly: pd.DataFrame) -> str:
         return neutral
     gap = abs(it / es - 1)
     word = titles.compare(it, es, "above", "below", "same")
+    since = f"since {common.min():%b %Y}"
     if word == "same" or round(gap * 100) == 0:
-        return "Italian power averaged the same as Spain's"
-    return f"Italian power averaged {gap:.0%} {word} Spain's"
+        return f"Italian power averaged the same as Spain's {since}"
+    return f"Italian power averaged {gap:.0%} {word} Spain's {since}"
 
 
 st.title("Italy's power prices: gas, solar and the evening peak")
@@ -84,7 +87,7 @@ label = f"{year}" if not partial_only else f"{year} to date"
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric(f"Average price {label} (load-weighted)", eur(kpi["price"]))
-c2.metric(f"Hours set at or above gas power cost, {label}", pct(kpi["influence"]))
+c2.metric(f"Hours priced at or above gas power cost, {label}", pct(kpi["influence"]))
 c3.metric(f"Average daily price spread, {label}", eur(kpi["spread"]))
 c4.metric(f"Batteries' share of evening-peak demand, {label}", pct(kpi["battery"], 1))
 
@@ -101,8 +104,10 @@ st.caption(caption)
 monthly = data.query(
     """
     SELECT area, date_trunc('month', timezone('Europe/Rome', timestamp)) AS month,
-           sum(price_eur_mwh * load_mw) / sum(load_mw) AS price, sum(load_mw) AS load_mw
-    FROM prices_hourly WHERE area IN ('IT', 'ES') AND load_mw IS NOT NULL
+           sum(price_eur_mwh * load_mw) / nullif(sum(load_mw), 0) AS price,
+           sum(load_mw) AS load_mw
+    FROM prices_hourly
+    WHERE area IN ('IT', 'ES') AND load_mw IS NOT NULL AND price_eur_mwh IS NOT NULL
     GROUP BY ALL ORDER BY month
     """
 )

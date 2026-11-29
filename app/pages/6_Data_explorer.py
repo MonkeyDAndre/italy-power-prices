@@ -43,7 +43,7 @@ def time_expression(column: str, dtype: str) -> str:
     return f"CAST({quote(column)} AS DATE)"
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=4)
 def filtered_csv(  # noqa: PLR0917
     table: str, clause: str, order_by: str, params: tuple[object, ...], cap: int, stamp: int
 ) -> tuple[bytes, int]:

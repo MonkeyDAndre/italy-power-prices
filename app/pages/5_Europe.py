@@ -221,8 +221,33 @@ else:
 
 # 4. Benchmarks
 benchmarks.panel(["R7", "R8"])
-st.caption(
-    "Ember's monthly averages appear to be simple means of hourly prices: Italy, March 2026, "
-    "simple mean 143.4 against Ember's 143 (load-weighted 145.2). The dashboard shows the "
-    "load-weighted value as primary and the simple mean alongside (see methodology)."
-)
+
+
+def benchmark_caption() -> str:
+    """Caption comparing Italy's March 2026 simple mean and load-weighted value with Ember's."""
+    neutral = (
+        "The dashboard shows the load-weighted value as primary and the simple mean alongside; "
+        "Ember's monthly averages may be simple means (see methodology)."
+    )
+    r7 = next((r for r in data.load_replication() if r.get("id") == "R7"), None)
+    simple = data.query(
+        f"""
+        SELECT avg(price_eur_mwh) AS simple FROM prices_hourly
+        WHERE area = 'IT' AND price_eur_mwh IS NOT NULL
+          AND CAST({LOCAL} AS DATE) BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
+        """
+    )["simple"].iloc[0]
+    if r7 is None or pd.isna(simple) or r7.get("ember_value") is None:
+        return neutral
+    weighted = r7.get("our_value")
+    if weighted is None:
+        return neutral
+    return (
+        "Ember's monthly averages appear to be simple means of hourly prices: Italy, March 2026, "
+        f"simple mean {simple:.1f} against Ember's {r7['ember_value']:g} "
+        f"(load-weighted {weighted:.1f}). The dashboard shows the load-weighted value as "
+        "primary and the simple mean alongside (see methodology)."
+    )
+
+
+st.caption(benchmark_caption())
