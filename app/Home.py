@@ -42,14 +42,22 @@ def eur(value: float) -> str:
 
 
 def price_title(monthly: pd.DataFrame) -> str:
-    """Message title comparing the mean monthly price of Italy and Spain in the plotted data."""
-    means = monthly.groupby("area")["price"].mean()
-    it, es = means.get("IT", float("nan")), means.get("ES", float("nan"))
+    """Title comparing Italy and Spain: load-weighted period mean over the months both have."""
+    neutral = "Monthly average day-ahead price, Italy and Spain"
+    by_area = {a: part.set_index("month") for a, part in monthly.groupby("area")}
+    if "IT" not in by_area or "ES" not in by_area:
+        return neutral
+    common = by_area["IT"].index.intersection(by_area["ES"].index)
+    means = {}
+    for area in ("IT", "ES"):
+        part = by_area[area].loc[common]
+        means[area] = (part["price"] * part["load_mw"]).sum() / part["load_mw"].sum()
+    it, es = means["IT"], means["ES"]
     if pd.isna(it) or pd.isna(es) or es <= 0:
-        return "Monthly average day-ahead price, Italy and Spain"
+        return neutral
     gap = abs(it / es - 1)
     word = titles.compare(it, es, "above", "below", "same")
-    if word == "same":
+    if word == "same" or round(gap * 100) == 0:
         return "Italian power averaged the same as Spain's"
     return f"Italian power averaged {gap:.0%} {word} Spain's"
 
@@ -93,7 +101,7 @@ st.caption(caption)
 monthly = data.query(
     """
     SELECT area, date_trunc('month', timezone('Europe/Rome', timestamp)) AS month,
-           sum(price_eur_mwh * load_mw) / sum(load_mw) AS price
+           sum(price_eur_mwh * load_mw) / sum(load_mw) AS price, sum(load_mw) AS load_mw
     FROM prices_hourly WHERE area IN ('IT', 'ES') AND load_mw IS NOT NULL
     GROUP BY ALL ORDER BY month
     """
@@ -110,7 +118,7 @@ charts.show_chart(
         "€/MWh",
         colors=theme.AREA_COLORS,
     ),
-    monthly.rename(columns={"price": "price_eur_mwh"}),
+    monthly.rename(columns={"price": "price_eur_mwh", "load_mw": "load_mwh"}),
     "home_monthly_prices",
 )
 

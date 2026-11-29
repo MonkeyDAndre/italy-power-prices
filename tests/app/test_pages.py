@@ -1027,3 +1027,56 @@ def test_explorer_export_rows_is_validated(metrics_fixture, monkeypatch) -> None
     at = _explorer_page().run()
     assert not at.exception
     assert any("capped at the first 1 of 48 filtered rows" in c.value for c in at.caption)
+
+
+def test_home_title_compares_common_months_load_weighted(metrics_fixture) -> None:
+    _extra_tables()
+    folder = paths.processed_dir() / "metrics"
+    ts = pd.to_datetime(["2026-01-15 12:00", "2026-02-15 12:00"], utc=True)
+    rows = [
+        ("IT", ts[0], 100.0),  # January: Italy only
+        ("IT", ts[1], 300.0),
+        ("ES", ts[1], 200.0),
+    ]
+    prices = pd.DataFrame(rows, columns=["area", "timestamp", "price_eur_mwh"])
+    prices["load_mw"] = 1000.0
+    storage.write_parquet(prices, folder / "prices_hourly.parquet")
+    at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
+    assert not at.exception
+    # common month only (February): 300 against 200; over all months Italy's mean would be 200
+    assert _title(at.get("plotly_chart")[0]) == "Italian power averaged 50% above Spain's"
+
+
+def test_home_title_neutral_when_rounded_gap_is_zero(metrics_fixture) -> None:
+    _extra_tables()
+    folder = paths.processed_dir() / "metrics"
+    prices = pd.read_parquet(folder / "prices_hourly.parquet")
+    prices = prices[prices["area"].isin(["IT", "ES"])]
+    prices.loc[prices["area"] == "ES", "price_eur_mwh"] = prices.loc[
+        prices["area"] == "IT", "price_eur_mwh"
+    ].to_numpy()
+    storage.write_parquet(prices, folder / "prices_hourly.parquet")
+    at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
+    assert _title(at.get("plotly_chart")[0]) == "Italian power averaged the same as Spain's"
+
+
+def test_gas_influence_title_weights_months_by_intervals(metrics_fixture) -> None:
+    _gas_tables()
+    folder = paths.processed_dir() / "metrics"
+    hourly = pd.read_parquet(folder / "gas_influence_hourly.parquet")
+    it = hourly[hourly["area"] == "IT"].sort_values("timestamp").reset_index(drop=True)
+    first, second = it.iloc[:24].copy(), it.iloc[24:30].copy()
+    first["influenced"] = True
+    second["influenced"] = False
+    second["month"] = pd.Timestamp("2026-04-01")
+    rest = hourly[hourly["area"] != "IT"]
+    storage.write_parquet(
+        pd.concat([rest, first, second], ignore_index=True),
+        folder / "gas_influence_hourly.parquet",
+    )
+    at = _page().run()
+    assert not at.exception
+    # 24 influenced of 30 intervals = 80%; the unweighted mean of the two months would be 50%
+    assert _title(at.get("plotly_chart")[0]) == (
+        "Gas set the price in 80% of Italian hourly intervals in the selected period"
+    )

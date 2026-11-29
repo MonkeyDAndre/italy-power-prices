@@ -97,7 +97,8 @@ monthly = data.query(
 if monthly.empty:
     st.info("No data for this selection.")
 else:
-    it_share = monthly.loc[monthly["area"] == "IT", "share"].mean()
+    it_rows = monthly[monthly["area"] == "IT"]
+    it_share = (it_rows["share"] * it_rows["intervals"]).sum() / it_rows["intervals"].sum()
     monthly_title = (
         "Share of intervals with price at or above gas power cost, by month"
         if pd.isna(it_share)
