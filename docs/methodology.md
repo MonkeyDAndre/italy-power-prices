@@ -12,8 +12,7 @@ Figures quoted below come from the run of 2026-11-28 (data from 2024-01-01 to 20
 Prices, load and generation come from the ENTSO-E Transparency Platform. The gas price comes from
 the World Bank Pink Sheet (monthly, converted with the ECB USD/EUR rate) and, from 2026-09-28,
 from the EEX Neutral Gas Price TTF (daily). The carbon price is the EEX EUA primary auction
-price. Licences, coverage, known data issues and excluded sources (GME, ICE Endex) are in
-[`data-sources.md`](data-sources.md); the gas source priority is in
+price. Licences, coverage and known data issues are in [`data-sources.md`](data-sources.md); the gas source priority is in
 [ADR 0002](adr/0002-gas-price-sources.md).
 
 EEX values are restricted: raw EEX prices stay in `data/raw/` and `data/interim/` (git-ignored)
@@ -48,10 +47,9 @@ load-weighted average of the seven zonal prices (`prices.national_price`):
     price_IT(t) = Σ_z price_z(t) × load_z(t) / Σ_z load_z(t)
 
 with z ∈ {NORD, CNOR, CSUD, SUD, CALA, SICI, SARD}. It is computed only for intervals where all
-seven zones have both a price and a load value. It is labelled "Italy (load-weighted)" and is
-not the national index of the Italian market operator: that index is computed on the operator's
-own data with its own rules, and its data are not used here (ADR 0001). In practice the two are
-close, within a few €/MWh on annual and monthly averages.
+seven zones have both a price and a load value. It is labelled "Italy (load-weighted)": it is a
+reconstruction from ENTSO-E data, not the official national index, which is computed with its
+own rules. In practice the two are close, within a few €/MWh on annual and monthly averages.
 
 Interval-level metrics for Italy (gas influence, hour windows, spreads) are computed on this
 national price, not averaged from zonal results: an hour counts as gas-influenced for Italy when

@@ -11,8 +11,6 @@ Quality results quoted below come from `reports/quality.json` (run on 2026-11-28
 | ECB Data Portal | USD/EUR reference rate | Daily | API, no key | Reuse with source attribution | Used |
 | EEX EUA auctions | Carbon price proxy | Auction days | XLSX download | No systematic republication; derived values only | Used, restricted |
 | EEX Neutral Gas Price TTF | Daily TTF price | Daily, last 60 days per download | CSV download | No systematic republication; derived values only | Used, restricted |
-| ICE Endex TTF | TTF futures settlements | Daily | Not available free | Redistribution needs consent | Not used (ADR 0004) |
-| GME | Italian national price | Hourly | Not used | Personal-use licence; reservation on automated analysis | Not used (ADR 0001) |
 
 ## ENTSO-E Transparency Platform
 
@@ -139,14 +137,3 @@ are not published: they stay in git-ignored `data/raw/` and `data/interim/`.
   check against the World Bank monthly price can only be evaluated for complete months. Only
   October 2026 qualifies so far (at least 15 days of NGP data), and it agrees within the 10 %
   tolerance. More months are checked as the history grows.
-
-## ICE Endex TTF (not used)
-
-Checked on 2026-11-28 with public pages only: no free price history was found and end-of-day
-data is sold by subscription. See ADR 0004. No connector exists.
-
-## GME (not used)
-
-The Italian market operator's data are excluded: the licence allows personal use only and
-reserves restrictions on automated analysis (ADR 0001). The Italian national price is the
-load-weighted average of the ENTSO-E zonal prices and is never called by the GME index name.
