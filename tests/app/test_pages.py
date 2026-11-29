@@ -829,3 +829,37 @@ def test_methodology_quality_missing_reports_show_info(
     assert "Quality report not available" in texts
     assert "Replication report not available" in texts
     assert "docs/methodology.md" in texts
+
+
+DOC = """# Title
+See [the dictionary](data-dictionary.md) and [ADR](adr/0002.md#x).
+![chart alt](img/chart.png) and ![web](https://example.com/a.png)
+[![badge alt](badge.png)](other.md)
+[site](https://example.com) and [anchor](#section) and [mail](mailto:a@b.c)
+
+```
+[keep](keep.md) ![keep](keep.png)
+```
+
+after [x](y.md)
+"""
+
+
+def test_methodology_doc_links_and_images_rendered(metrics_fixture, monkeypatch, tmp_path) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "methodology.md").write_text(DOC, encoding="utf-8")
+    monkeypatch.setattr(paths, "PROJECT_ROOT", tmp_path)
+    at = _method_page().run()
+    assert not at.exception
+    md = next(m.value for m in at.markdown if m.value.startswith("# Title"))
+    assert "See the dictionary and ADR." in md
+    assert "chart alt and ![web](https://example.com/a.png)" in md
+    assert "\nbadge alt\n" in md
+    assert "[site](https://example.com)" in md
+    assert "[anchor](#section)" in md
+    assert "[mail](mailto:a@b.c)" in md
+    assert "[keep](keep.md) ![keep](keep.png)" in md
+    assert "after x" in md
+    assert "data-dictionary.md" not in md
+    assert "other.md" not in md
+    assert "badge.png" not in md

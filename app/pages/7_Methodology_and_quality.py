@@ -23,12 +23,35 @@ STATUS_COLOURS = {
     "deviation": "#fbd9d9",
     "fail": "#fbd9d9",
 }
-RELATIVE_LINK = re.compile(r"(!?)\[([^\]]*)\]\((?!https?://|#|mailto:)[^)]*\)")
+LOCAL = r"(?!https?://|#|mailto:)[^)]*"
+RELATIVE_IMAGE = re.compile(rf"!\[([^\]]*)\]\({LOCAL}\)")
+RELATIVE_LINK = re.compile(rf"\[([^\]]*)\]\({LOCAL}\)")
+FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def _strip_prose(text: str) -> str:
+    # images first, so a nested badge [![alt](img.png)](x.md) collapses to its alt text
+    return RELATIVE_LINK.sub(r"\1", RELATIVE_IMAGE.sub(r"\1", text))
 
 
 def strip_relative_links(text: str) -> str:
-    """Keep the text of relative links and drop local images: neither can work in the app."""
-    return RELATIVE_LINK.sub(lambda m: "" if m.group(1) else m.group(2), text)
+    """Reduce relative links and local images to their text; leave fenced code untouched."""
+    out: list[str] = []
+    prose: list[str] = []
+    in_fence = False
+    for line in text.split("\n"):
+        if FENCE.match(line):
+            if not in_fence:
+                out.append(_strip_prose("\n".join(prose)))
+                prose = []
+            in_fence = not in_fence
+            out.append(line)
+        elif in_fence:
+            out.append(line)
+        else:
+            prose.append(line)
+    out.append(_strip_prose("\n".join(prose)))
+    return "\n".join(out)
 
 
 def render_doc(relative: str) -> None:
