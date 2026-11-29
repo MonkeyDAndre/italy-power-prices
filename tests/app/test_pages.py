@@ -751,3 +751,23 @@ def test_explorer_other_table_without_area_filter_columns(metrics_fixture) -> No
     assert not at.exception
     assert len(at.dataframe[0].value) == 48
     assert {"srmc_eur_mwh", "gap_eur_mwh"} <= set(at.dataframe[0].value.columns)
+
+
+def test_explorer_all_null_y_shows_info_not_error(metrics_fixture) -> None:
+    folder = paths.processed_dir() / "metrics"
+    gas = pd.read_parquet(folder / "gas_influence_hourly.parquet")
+    gas["srmc_eur_mwh"] = float("nan")
+    storage.write_parquet(gas, folder / "gas_influence_hourly.parquet")
+    at = _explorer_page().run()
+    at.sidebar.selectbox[0].set_value("gas_influence_hourly").run()
+    at.selectbox[1].set_value("srmc_eur_mwh").run()
+    assert not at.exception
+    assert any("No values to chart" in i.value for i in at.info)
+    assert not at.get("plotly_chart")
+
+
+def test_explorer_export_cap_caption(metrics_fixture, monkeypatch) -> None:
+    monkeypatch.setenv("EXPLORER_EXPORT_ROWS", "10")
+    at = _explorer_page().run()
+    assert not at.exception
+    assert any("capped at the first 10 of 48 filtered rows" in c.value for c in at.caption)

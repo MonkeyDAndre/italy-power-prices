@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ from italy_power.metrics.build import METRIC_TABLES
 st.set_page_config(page_title="Data explorer", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform, EEX, World Bank; author's calculations"
 DISPLAY_ROWS = 5_000
-EXPORT_ROWS = 200_000
+EXPORT_ROWS = int(os.environ.get("EXPLORER_EXPORT_ROWS", "500000"))
 TIME_COLUMNS = ("timestamp", "local_date", "date", "month")
 
 
@@ -29,6 +30,15 @@ def time_expression(column: str, dtype: str) -> str:
     if "TIME ZONE" in dtype or dtype.startswith("TIMESTAMPTZ"):
         return f"CAST(timezone('Europe/Rome', {quote(column)}) AS DATE)"
     return f"CAST({quote(column)} AS DATE)"
+
+
+@st.cache_data(show_spinner=False)
+def filtered_csv(  # noqa: PLR0917
+    table: str, clause: str, order_by: str, params: tuple[object, ...], cap: int, stamp: int
+) -> tuple[bytes, int]:
+    """CSV bytes of the filtered rows (and their count); `stamp` invalidates on new data."""
+    rows = data.query(f"SELECT * FROM {quote(table)}{clause}{order_by} LIMIT {cap}", list(params))
+    return rows.to_csv(index=False).encode("utf-8"), len(rows)
 
 
 st.title("Data explorer")
@@ -118,10 +128,10 @@ else:
     if x in columns and y in columns:  # validated against the table's real columns
         plot = shown[[c for c in dict.fromkeys([x, y, "area"]) if c in shown.columns]]
         plot = plot.dropna(subset=[x, y]).sort_values(x, kind="stable")
-        by_area = "area" in plot.columns and (plot["area"] != plot["area"].iloc[0]).any()
         if plot.empty:
             st.info("No values to chart for these columns.")
         else:
+            by_area = "area" in plot.columns and (plot["area"] != plot["area"].iloc[0]).any()
             st.plotly_chart(
                 charts.line(
                     plot,
@@ -138,22 +148,24 @@ else:
             )
 
 # CSV of the filtered rows
-if total <= len(shown):
-    export = shown
-else:
-    export = data.query(
-        f"SELECT * FROM {quote(table)}{clause}{order_by} LIMIT {EXPORT_ROWS}", params
-    )
+csv_bytes, csv_rows = filtered_csv(
+    table,
+    clause,
+    order_by,
+    tuple(params),
+    EXPORT_ROWS,
+    (data.metrics_dir() / f"{table}.parquet").stat().st_mtime_ns,
+)
 st.download_button(
     "Download filtered rows (CSV)",
-    export.to_csv(index=False).encode("utf-8"),
+    csv_bytes,
     file_name=f"{table}_filtered.csv",
     mime="text/csv",
 )
-if total > len(export):
+if total > csv_rows:
     st.caption(
-        f"The CSV is capped at the first {EXPORT_ROWS:,} of {total:,} filtered rows to keep the "
+        f"The CSV is capped at the first {csv_rows:,} of {total:,} filtered rows to keep the "
         "download small; narrow the areas or period to export the rest."
     )
 else:
-    st.caption(f"The CSV contains all {len(export):,} filtered rows.")
+    st.caption(f"The CSV contains all {csv_rows:,} filtered rows.")
