@@ -1,6 +1,10 @@
+import base64
+import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from italy_power import paths, storage
@@ -366,3 +370,116 @@ def test_gas_vs_solar_load_weighted_values_zero_and_weekend(metrics_fixture) -> 
     row = split.loc[("Italy", "Solar hours")]
     assert row["Weekday"] == "€111.0/MWh"
     assert row["Weekend"] == "€121.0/MWh"
+
+
+def _evening_tables(battery_in_march: bool = True) -> None:
+    """IT evening data: Feb has no battery data; Mar has load 2000, fossil 1000, battery 200."""
+    folder = paths.processed_dir() / "metrics"
+    days = pd.date_range("2026-02-01", "2026-03-31", freq="D")
+    feb = days.month == 2
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": "IT",
+                "local_date": days,
+                "month": days.to_period("M").to_timestamp(),
+                "load_mw": [1000.0 if f else 2000.0 for f in feb],
+                "fossil_mw": [400.0 if f else 1000.0 for f in feb],
+                "battery_mw": [float("nan") if f or not battery_in_march else 200.0 for f in feb],
+            }
+        ),
+        folder / "evening_peak_daily.parquet",
+    )
+    hours = list(range(24))
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": "IT",
+                "year": 2026,
+                "season": "winter",
+                "local_hour": hours,
+                "load_mw": 30000.0,
+                "solar_mw": [0.0] * 6 + [5000.0] * 12 + [0.0] * 6,
+                "wind_mw": 1000.0,
+                "gas_mw": 8000.0,
+                "fossil_mw": 9000.0,
+                "battery_mw": 100.0 if battery_in_march else float("nan"),
+                "battery_charge_mw": 50.0,
+            }
+        ),
+        folder / "daily_profile_seasonal.parquet",
+    )
+    storage.write_parquet(
+        pd.DataFrame(
+            {
+                "area": "IT",
+                "local_date": days[:4],
+                "trough_mw": 10000.0,
+                "peak_mw": [16000.0, 17000.0, 18000.0, 19000.0],
+                "ramp_mw_per_hour": [1000.0, 1000.0, 2000.0, 3000.0],
+            }
+        ),
+        folder / "evening_ramp_daily.parquet",
+    )
+
+
+def _evening_page() -> AppTest:
+    return AppTest.from_file(str(APP / "pages" / "3_Evening_peak.py"), default_timeout=60)
+
+
+def _decode(values: object) -> list[float]:
+    """Plotly specs encode numeric arrays as {dtype, bdata}; decode them to floats."""
+    if isinstance(values, dict):
+        raw = base64.b64decode(values["bdata"])
+        return [float(v) for v in np.frombuffer(raw, dtype=np.dtype(values["dtype"]))]
+    return [float(v) for v in values]
+
+
+def _chart_values(at: AppTest) -> list[tuple[str, list[float]]]:
+    out = []
+    for chart in at.get("plotly_chart"):
+        for trace in json.loads(chart.proto.spec)["data"]:
+            out.append((str(trace["name"]), _decode(trace["y"])))
+    return out
+
+
+def test_evening_peak_headline_and_chart_values(metrics_fixture) -> None:
+    _evening_tables()
+    at = _evening_page().run()
+    assert not at.exception
+    # fossil: (28*400 + 31*1000) / (28*1000 + 31*2000) = 46.9%; battery only over March: 10.0%
+    assert (
+        "Batteries met 10.0% of Italy's evening-peak demand in H1 2026 to date, "
+        "fossil plants 47%" in [h.value for h in at.header]
+    )
+    values = _chart_values(at)
+    # the sidebar period (fixture prices span 2-3 March) selects March: charts 1 and 2 are battery
+    # and fossil share for that month, while the headline covers the whole half-year
+    assert values[0] == ("Italy", [pytest.approx(0.1)])
+    assert values[1] == ("Italy", [pytest.approx(0.5)])
+    names = [n for n, _ in values]
+    assert "Battery discharge" in names
+    battery = dict(values)["Battery discharge"]
+    assert battery == [100.0] * 24
+    # ramp: mean of four February days (1000, 1000, 2000, 3000)
+    assert values[-1] == ("2026", [pytest.approx(1750.0)])
+
+
+def test_evening_peak_battery_na_without_data(metrics_fixture) -> None:
+    _evening_tables(battery_in_march=False)
+    at = _evening_page().run()
+    assert not at.exception
+    assert any("Batteries met n/a of Italy's" in h.value for h in at.header)
+    assert any("No battery data" in i.value for i in at.info)
+    assert any("Battery discharge is not reported" in c.value for c in at.caption)
+    assert len(at.get("plotly_chart")) >= 2
+
+
+def test_evening_peak_empty_table_shows_info(metrics_fixture) -> None:
+    _evening_tables()
+    folder = paths.processed_dir() / "metrics"
+    daily = pd.read_parquet(folder / "evening_peak_daily.parquet")
+    storage.write_parquet(daily.iloc[:0], folder / "evening_peak_daily.parquet")
+    at = _evening_page().run()
+    assert not at.exception
+    assert any("No evening peak data" in i.value for i in at.info)
