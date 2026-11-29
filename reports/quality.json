@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T14:14:57+00:00",
+  "generated_at": "2026-11-29T09:34:37+00:00",
   "summary": {
     "pass": 200,
     "warn": 21,
@@ -25,7 +25,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_NORD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -67,7 +67,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_CNOR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -109,7 +109,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_CSUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -151,7 +151,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_SUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -193,7 +193,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_CALA",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -235,7 +235,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_SICI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -277,7 +277,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_SARD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -319,7 +319,7 @@
       "dataset": "day_ahead_prices",
       "area": "ES",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -361,7 +361,7 @@
       "dataset": "day_ahead_prices",
       "area": "FR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -403,7 +403,7 @@
       "dataset": "day_ahead_prices",
       "area": "DE_LU",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -445,7 +445,7 @@
       "dataset": "day_ahead_prices",
       "area": "AT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -487,7 +487,7 @@
       "dataset": "day_ahead_prices",
       "area": "CH",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -529,7 +529,7 @@
       "dataset": "day_ahead_prices",
       "area": "SI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -571,7 +571,7 @@
       "dataset": "day_ahead_prices",
       "area": "GR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -613,7 +613,7 @@
       "dataset": "load",
       "area": "IT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -655,7 +655,7 @@
       "dataset": "load",
       "area": "IT_NORD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -697,7 +697,7 @@
       "dataset": "load",
       "area": "IT_CNOR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -739,7 +739,7 @@
       "dataset": "load",
       "area": "IT_CSUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -781,7 +781,7 @@
       "dataset": "load",
       "area": "IT_SUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -823,7 +823,7 @@
       "dataset": "load",
       "area": "IT_CALA",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -865,7 +865,7 @@
       "dataset": "load",
       "area": "IT_SICI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -907,7 +907,7 @@
       "dataset": "load",
       "area": "IT_SARD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -949,7 +949,7 @@
       "dataset": "load",
       "area": "ES",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -991,7 +991,7 @@
       "dataset": "generation",
       "area": "IT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1054,7 +1054,7 @@
       "dataset": "generation",
       "area": "IT_NORD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1117,7 +1117,7 @@
       "dataset": "generation",
       "area": "IT_CNOR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1180,7 +1180,7 @@
       "dataset": "generation",
       "area": "IT_CSUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1243,7 +1243,7 @@
       "dataset": "generation",
       "area": "IT_SUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1306,7 +1306,7 @@
       "dataset": "generation",
       "area": "IT_CALA",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1369,7 +1369,7 @@
       "dataset": "generation",
       "area": "IT_SICI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1432,7 +1432,7 @@
       "dataset": "generation",
       "area": "IT_SARD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",
@@ -1495,7 +1495,7 @@
       "dataset": "generation",
       "area": "ES",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-28"
+      "detail": "data from 2024-01-01 to 2026-11-28; expected 2024-01-01 to 2026-11-29"
     },
     {
       "check": "completeness",

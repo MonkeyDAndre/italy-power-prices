@@ -19,6 +19,21 @@ All notable changes to this project are documented here. Format based on Keep a 
 - Replication report against eleven published Ember figures (`replicate`,
   `reports/replication.json`): 10 match, 1 deviation.
 - Methodology document (`docs/methodology.md`) and metric tables in the data dictionary.
+- Streamlit dashboard (overview, gas influence, gas vs solar hours, evening peak, daily spread,
+  Europe, data explorer, methodology and quality) reading only the committed metric tables.
+- Weekly data refresh workflow (`.github/workflows/refresh.yml`), `requirements.txt` for
+  Streamlit Community Cloud with a CI staleness check, README sections on running, deploying and
+  refreshing.
+- `validate --strict`, `metrics --allow-incomplete`; ENTSO-E rate guard (200 requests/min).
+
+### Changed
+- `validate` exits with code 1 when a check fails; `all` stops after validation on a failed check
+  unless `--allow-fail`.
+- `metrics` refuses to run after a build that skipped datasets.
+- `build` removes year partitions left by earlier builds.
+- ENTSO-E downloads use 12 threads (was 6).
+- Replication R3 carries a neutral note: the source value is under verification.
+- Data and reports regenerated (data up to 2026-11-27).
 
 ### Fixed
 - ENTSO-E generation: months where the API mixes tuple and plain column labels are normalised.

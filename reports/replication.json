@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T23:31:13+00:00",
+  "generated_at": "2026-11-29T09:36:06+00:00",
   "results": [
     {
       "id": "R1",
@@ -32,7 +32,7 @@
       "unit": "EUR/MWh",
       "tolerance": 3,
       "source": "Ember, European Electricity Review 2026, chapter 2",
-      "note": "",
+      "note": "the source value (14 EUR/MWh) is under verification; our Italian midday mean is far higher, and 14 EUR/MWh is close to the Spain and France September 2025 midday means",
       "our_value": 85.615,
       "difference": 71.615,
       "status": "deviation"
