@@ -11,7 +11,6 @@ TOP_N = 7
 MIN_HOURS = 20
 ROUND_TRIP = 0.85
 DURATIONS = (2, 4)
-MACSE_CYCLES = 200
 
 
 def _day_values(prices: np.ndarray) -> dict[str, float]:

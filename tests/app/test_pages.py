@@ -584,8 +584,8 @@ def test_daily_spread_headline_and_chart_values(metrics_fixture) -> None:
     italy = profitable[profitable["Area"] == "Italy"].iloc[0]
     assert (italy["Days"], italy["Profitable days, 2 h"]) == (4, 3)
     assert italy["Year"] == "2026 (partial)"
-    assert (italy["2 h vs threshold"], italy["4 h vs threshold"]) == ("below 200", "below 200")
-    assert any("about 200 cycles a year" in c.value for c in at.caption)
+    assert "2 h vs threshold" not in profitable.columns
+    assert not any("MACSE" in c.value for c in at.caption)
     assert any("85 % round-trip efficiency" in c.value for c in at.caption)
 
 
@@ -611,7 +611,7 @@ def test_daily_spread_empty_table_shows_info(metrics_fixture) -> None:
     assert any("No daily spread data" in i.value for i in at.info)
 
 
-def test_daily_spread_profitable_days_per_year_flag_threshold(metrics_fixture) -> None:
+def test_daily_spread_profitable_days_per_full_year(metrics_fixture) -> None:
     _spread_tables()
     folder = paths.processed_dir() / "metrics"
     days = pd.date_range("2025-01-01", "2025-12-31", freq="D")
@@ -642,8 +642,7 @@ def test_daily_spread_profitable_days_per_year_flag_threshold(metrics_fixture) -
     table = _table_with(at, "Profitable days, 2 h")
     row = table[(table["Area"] == "Italy") & table["Year"].str.startswith("2025")].iloc[0]
     assert row["Year"] == "2025"  # full year inside the period
-    assert (row["Profitable days, 2 h"], row["2 h vs threshold"]) == (210, "reaches 200")
-    assert (row["Profitable days, 4 h"], row["4 h vs threshold"]) == (150, "below 200")
+    assert (row["Profitable days, 2 h"], row["Profitable days, 4 h"]) == (210, 150)
 
 
 def _europe_tables(with_spain: bool = True) -> None:

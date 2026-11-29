@@ -220,8 +220,7 @@ This is an **upper bound with perfect foresight**: it assumes the day's prices a
 not require the cheapest hours to come before the most expensive ones, it ignores degradation,
 grid fees, ancillary-service revenue, imbalance risk and the battery's own price impact, and it
 allows only one cycle. `profitable_days` counts days with positive value and sums the positive
-values over a period. It is indicative only and not comparable with a project revenue estimate;
-it can be read against the 200-cycle MACSE break-even that Ember mentions.
+values over a period. It is indicative only and not comparable with a project revenue estimate.
 
 Extension: `solar_share_daily` (solar generation / total generation per local day) to relate
 spread to solar.
