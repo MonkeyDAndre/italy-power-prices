@@ -483,3 +483,102 @@ def test_evening_peak_empty_table_shows_info(metrics_fixture) -> None:
     at = _evening_page().run()
     assert not at.exception
     assert any("No evening peak data" in i.value for i in at.info)
+
+
+def _spread_tables() -> None:
+    """Italy 2025 mean 30, 2026 mean 40 (Jan outlier outside the Mar 2-5 window); Sicily 110."""
+    folder = paths.processed_dir() / "metrics"
+    hourly = pd.read_parquet(folder / "gas_influence_hourly.parquet")
+    extra = [hourly.assign(local_date=hourly["local_date"] + pd.DateOffset(days=d)) for d in (1, 2)]
+    storage.write_parquet(
+        pd.concat([hourly, *extra], ignore_index=True), folder / "gas_influence_hourly.parquet"
+    )
+    march = pd.date_range("2026-03-02", periods=4, freq="D")
+
+    def frame(area: str, days: pd.DatetimeIndex, cols: tuple) -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "area": area,
+                "local_date": days,
+                "month": days.to_period("M").to_timestamp(),
+                "hours": 24,
+                "spread_eur_mwh": cols[0],
+                "arbitrage_2h_eur_mw": cols[1],
+                "arbitrage_4h_eur_mw": cols[2],
+                "solar_share_daily": cols[3],
+            }
+        )
+
+    rows = [
+        frame(
+            "IT",
+            march,
+            (
+                [10.0, 20.0, 30.0, 50.0],
+                [10.0, -5.0, 20.0, 5.0],
+                [15.0, -2.0, 30.0, 10.0],
+                [0.1, 0.2, 0.3, 0.4],
+            ),
+        ),
+        frame("IT", pd.DatetimeIndex(["2026-01-10"]), ([90.0], [1.0], [1.0], [0.1])),
+        frame(
+            "IT",
+            pd.DatetimeIndex(["2025-12-01", "2025-12-02"]),
+            ([20.0, 40.0], [1.0] * 2, [1.0] * 2, [0.1, 0.1]),
+        ),
+        frame("IT_SICI", march, ([100.0, 120.0, 100.0, 120.0], [1.0] * 4, [1.0] * 4, [0.3] * 4)),
+        frame("IT_NORD", march, ([10.0] * 4, [1.0] * 4, [1.0] * 4, [0.2] * 4)),
+    ]
+    storage.write_parquet(pd.concat(rows, ignore_index=True), folder / "daily_spread.parquet")
+
+
+def _spread_page() -> AppTest:
+    return AppTest.from_file(str(APP / "pages" / "4_Daily_spread.py"), default_timeout=60)
+
+
+def test_daily_spread_headline_and_chart_values(metrics_fixture) -> None:
+    _spread_tables()
+    at = _spread_page().run()
+    assert not at.exception
+    assert "Italy's daily price spread rose to €40/MWh in 2026; Sicily reached €110" in [
+        h.value for h in at.header
+    ]
+    charts_ = at.get("plotly_chart")
+    assert len(charts_) == 5  # monthly line, box, scatter, 2 h bars, 4 h bars
+    values = [
+        [(str(t["name"]), _decode(t["y"])) for t in json.loads(c.proto.spec)["data"]]
+        for c in charts_
+    ]
+    assert values[0][0] == ("Italy", [pytest.approx(27.5)])
+    assert values[1][0] == ("Italy", [10.0, 20.0, 30.0, 50.0])
+    spec = json.loads(charts_[2].proto.spec)
+    assert "correlation 0.98" in spec["layout"]["title"]["text"]
+    assert values[2][1][0] == "Least-squares line"
+    assert values[3][0] == ("Italy", [pytest.approx(35.0)])  # positive 2 h days only
+    assert values[4][0] == ("Italy", [pytest.approx(55.0)])
+    profitable = at.dataframe[0].value
+    italy = profitable[profitable["Area"] == "Italy"].iloc[0]
+    assert (italy["Days"], italy["Profitable days, 2 h"]) == (4, 3)
+    assert any("85 % round-trip efficiency" in c.value for c in at.caption)
+
+
+def test_daily_spread_scatter_needs_enough_days(metrics_fixture) -> None:
+    _spread_tables()
+    folder = paths.processed_dir() / "metrics"
+    spread = pd.read_parquet(folder / "daily_spread.parquet")
+    spread.loc[spread["area"] == "IT", "solar_share_daily"] = float("nan")
+    storage.write_parquet(spread, folder / "daily_spread.parquet")
+    at = _spread_page().run()
+    assert not at.exception
+    assert any("Not enough days" in i.value for i in at.info)
+    assert len(at.get("plotly_chart")) == 4
+
+
+def test_daily_spread_empty_table_shows_info(metrics_fixture) -> None:
+    _spread_tables()
+    folder = paths.processed_dir() / "metrics"
+    spread = pd.read_parquet(folder / "daily_spread.parquet")
+    storage.write_parquet(spread.iloc[:0], folder / "daily_spread.parquet")
+    at = _spread_page().run()
+    assert not at.exception
+    assert any("No daily spread data" in i.value for i in at.info)
