@@ -2,7 +2,7 @@ name: Weekly data refresh
 
 on:
   schedule:
-    - cron: "0 6 * * 1"   # Mondays 06:00 UTC
+    - cron: "0 6 * * 1,4"   # Mondays and Thursdays 06:00 UTC (cache stays within 7-day eviction)
   workflow_dispatch:
 
 permissions:
@@ -46,10 +46,23 @@ jobs:
             data/raw
             data/interim
           key: raw-data-${{ github.run_id }}
+      # A lost cache would silently replace EEX gas prices by the fallback: refuse to publish
+      # a table with fewer EEX days than the committed one.
+      - name: Check EEX history did not shrink
+        run: |
+          f=data/processed/metrics/gas_cost_daily.parquet
+          if git cat-file -e "HEAD:$f" 2>/dev/null; then
+            git show "HEAD:$f" > "$RUNNER_TEMP/gas_cost_daily_head.parquet"
+            uv run python -m italy_power check-eex-history "$RUNNER_TEMP/gas_cost_daily_head.parquet" "$f"
+          else
+            echo "No committed gas_cost_daily.parquet; skipping check"
+          fi
+      # The app reads only metrics and reports. The other processed tables are rebuilt in CI
+      # from the raw cache and are not committed, to keep the repository small.
       - name: Commit refreshed data
         run: |
           git config user.name "data-refresh-bot"
           git config user.email "data-refresh-bot@users.noreply.github.com"
-          git add data/processed reports
+          git add data/processed/metrics reports
           git diff --cached --quiet || git commit -m "chore(data): weekly refresh"
           git push

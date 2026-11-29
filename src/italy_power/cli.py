@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
+from typing import Annotated
 
 import typer
 
-from italy_power import pipeline
+from italy_power import checks, pipeline
 
 app = typer.Typer(help="Italy power prices: data pipeline.", no_args_is_help=True)
 
@@ -72,6 +74,22 @@ def replicate() -> None:
     """Compare our results with Ember's published figures."""
     for r in pipeline.replicate():
         typer.echo(f"{r['id']} {r['status']} {r['our_value']} vs {r['ember_value']} {r['unit']}")
+
+
+@app.command("check-eex-history")
+def check_eex_history(
+    old: Annotated[Path, typer.Argument(help="Previously published gas_cost_daily.parquet.")],
+    new: Annotated[Path, typer.Argument(help="Newly computed gas_cost_daily.parquet.")],
+) -> None:
+    """Exit 1 when the new table has fewer EEX days than the old one (cache loss guard)."""
+    if not old.exists():
+        typer.echo("[check] no previous table; nothing to compare")
+        return
+    before, after = checks.eex_days(old), checks.eex_days(new)
+    typer.echo(f"[check] eex_ngp days: previous {before}, new {after}")
+    if after < before:
+        typer.echo("error: EEX history shrank; refusing to publish", err=True)
+        raise typer.Exit(1)
 
 
 @app.command("all")
