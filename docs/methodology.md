@@ -241,7 +241,7 @@ prices" (2026-06-16).
 | R1 | Italy daily spread 2024 (€/MWh) | S | 46 | 45.7 | −0.3 | ±3 | match | Same definition; national price from zonal ENTSO-E prices instead of the market operator's index. |
 | R2 | Italy daily spread 2025 (€/MWh) | S | 48 | 47.7 | −0.3 | ±3 | match | As R1; Q4 2025 hourly prices are quarter-hour means. |
 | R3 | Italy midday price 11–14h, Sept 2025 (€/MWh) | E | 14 | 85.6 | +71.6 | ±3 | deviation | Not a computation error; see below. |
-| R4 | Italy fossil share of demand 19–20h, Sept 2025 (%) | E | 52 | 48.5 | −3.5 | ±5 | match | The chapter text confirms "share of demand" and 7–8 pm. Ember combines Terna and ENTSO-E generation data; we use ENTSO-E only, which can explain part of the gap. |
+| R4 | Italy fossil share of demand 19–20h, Sept 2025 (%) | E | 52 | 48.5 | −3.5 | ±5 | match | The chapter text confirms "share of demand" and 7–8 pm. Ember combines the Italian grid operator's and ENTSO-E generation data; we use ENTSO-E only, which can explain part of the gap. |
 | R5 | Italy battery discharge 19–20h, Sept 2025 (GW) | E | 1.1 | 1.24 | +0.14 | ±0.3 | match | ENTSO-E `Energy storage` discharge; Ember's battery series may come from a different source or scope. |
 | R6a | Italy battery share of evening-peak demand, H1 2025 (%) | S | 1.3 | 1.37 | +0.07 | ±0.5 | match | Evening peak assumed to be 19–20h. |
 | R6b | Same, H1 2026 (%) | S | 2.8 | 2.95 | +0.15 | ±0.5 | match | As R6a. |

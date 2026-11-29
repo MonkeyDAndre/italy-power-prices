@@ -17,9 +17,10 @@ run time; none is typed in by hand.
    (2026 to date: 77.9 % and 24.4 %).
 2. **Italian power is expensive.** The load-weighted day-ahead price averaged 119 EUR/MWh in
    2025, 74 % above Spain's 68 EUR/MWh.
-3. **Solar hours are cheaper than gas-peak hours, but by little.** In 2025 the mean Italian price
-   in solar hours (7-15h) was 108.5 EUR/MWh, 12.7 EUR/MWh below the 121.2 EUR/MWh of gas-peak
-   hours (0-5h and 17-22h).
+3. **Solar hours are cheaper than gas-peak hours, but by little.** In 2025 the load-weighted
+   Italian price in solar hours (7-15h) was 112.1 EUR/MWh, 12.8 EUR/MWh (10 %) below the
+   125.0 EUR/MWh of gas-peak hours (0-5h and 17-22h); on a simple mean the figures are 108.5
+   and 121.2 EUR/MWh.
 4. **Fossil generation still meets half of the evening peak.** At 19-20h in 2025 fossil
    generation covered 47.4 % of demand and batteries 1.75 % (2.88 % in 2026 to date).
 5. **The daily spread is wide.** The gap between the seven most and least expensive hours of the
@@ -62,8 +63,10 @@ documents in `docs/`. It needs no ENTSO-E token and never downloads anything.
 
 ## Weekly data refresh
 
-[`.github/workflows/refresh.yml`](.github/workflows/refresh.yml) runs every Monday at 06:00 UTC
-(and on demand): `italy-power all`, then commits `data/processed` and `reports`. It needs the
+[`.github/workflows/refresh.yml`](.github/workflows/refresh.yml) runs every Monday and Thursday at
+06:00 UTC (and on demand): `italy-power all`, then commits only `data/processed/metrics` and
+`reports` (the app reads nothing else; CI rebuilds the other processed tables from the raw
+cache, so the repository does not grow by the full processed data at each run). It needs the
 repository secret `ENTSOE_API_KEY`. `all` stops with a non-zero exit code right after validation
 if any data check fails, so nothing is built or committed from bad data.
 
@@ -71,7 +74,16 @@ The raw-data cache (`data/raw`, `data/interim`) keeps the EEX daily gas history 
 because EEX publishes only the last 60 days. If the cache is evicted (GitHub drops caches unused
 for 7 days), the daily gas history restarts from the last 60 days (the World Bank monthly series
 covers the rest), and the first run without a cache downloads the ENTSO-E history again, which
-takes about one to two hours.
+takes about one to two hours. Two runs a week keep the cache well inside that 7-day window, and
+a guard step (`italy-power check-eex-history`) fails the job before committing if the new
+`gas_cost_daily` table has fewer `eex_ngp` days than the committed one, so a lost cache cannot
+silently change published numbers; restore the cache (or re-run once it is rebuilt) before
+publishing.
+
+Each run saves a new cache under the key `raw-data-<run id>`, so keys accumulate (GitHub evicts
+the oldest once the repository exceeds its cache quota). Nothing prunes them automatically. To
+clean up, list them with `gh cache list --key raw-data-` and delete old ones, keeping the newest,
+for example `gh cache delete <id>` (or in the repository's Actions > Caches page).
 
 ## Pipeline
 
