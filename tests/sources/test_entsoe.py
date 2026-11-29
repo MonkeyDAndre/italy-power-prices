@@ -4,6 +4,7 @@ from datetime import date
 
 import pandas as pd
 import pytest
+import requests
 from entsoe.exceptions import NoMatchingDataError
 
 from italy_power import config, paths, storage
@@ -203,3 +204,44 @@ def test_fetch_all_interrupt_cancels_pending_jobs() -> None:
         release.set()
     # 25 months queued: only the failing job plus at most one already dequeued may have started.
     assert len(started) <= 2
+
+
+def test_fetch_all_asks_rate_limiter_before_every_request() -> None:
+    datasets = (config.EntsoeDataset("load", ("IT_SUD",)),)
+
+    class Counter:
+        n = 0
+
+        def acquire(self) -> None:
+            Counter.n += 1
+
+    summary = entsoe.fetch_all(
+        FakeClient(),
+        date(2024, 3, 15),
+        datasets=datasets,
+        start=date(2024, 1, 1),
+        workers=3,
+        limiter=Counter(),
+    )
+    assert summary.fetched == 3
+    assert Counter.n == 3
+
+
+def test_fetch_month_rate_limits_each_retry_attempt(monkeypatch) -> None:
+    acquired: list[int] = []
+
+    class Limiter:
+        def acquire(self) -> None:
+            acquired.append(1)
+
+    class Flaky(FakeClient):
+        def query_load(self, country_code, start, end):
+            if len(self.calls) == 0:
+                self.calls.append(("load", country_code))
+                raise requests.ConnectionError()
+            return super().query_load(country_code, start, end)
+
+    monkeypatch.setattr("italy_power.http.time.sleep", lambda _: None)
+    df = entsoe.fetch_month(Flaky(), "load", "IT_SUD", date(2024, 1, 1), limiter=Limiter())
+    assert df is not None
+    assert len(acquired) == 2

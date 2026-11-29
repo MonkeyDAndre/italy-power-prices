@@ -39,3 +39,15 @@ def test_build_electricity_respects_skip() -> None:
     rows = tables.build_electricity(skip={"day_ahead_prices"})
     assert rows == {"load": 24, "generation": 0}
     assert not (paths.processed_dir() / "prices").exists()
+
+
+def test_write_partitioned_removes_stale_year_partitions() -> None:
+    folder = paths.processed_dir() / "load"
+    folder.mkdir(parents=True)
+    (folder / "2019.parquet").write_bytes(b"stale")
+    (folder / "notes.txt").write_text("keep", encoding="utf-8")
+    _raw("load", "IT", "2025-01-01", 24, "1h")
+    tables.write_partitioned(tables.build_table("load"), "load")
+    assert not (folder / "2019.parquet").exists()
+    assert (folder / "2025.parquet").exists()
+    assert (folder / "notes.txt").exists()

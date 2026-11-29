@@ -29,10 +29,20 @@ def fetch(
         typer.echo(f"[fetch] {name}: {pipeline.fetch(name, date.today(), refresh=refresh)}")
 
 
+def _validate(strict: bool) -> bool:
+    """Run the checks; return True when the data is acceptable (no fail, and no warn if strict)."""
+    counts = pipeline.validate(date.today())
+    typer.echo(f"[validate] {counts}")
+    return not (counts.get("fail", 0) or (strict and counts.get("warn", 0)))
+
+
 @app.command()
-def validate() -> None:
-    """Run quality checks and write reports/quality.json."""
-    typer.echo(f"[validate] {pipeline.validate(date.today())}")
+def validate(
+    strict: bool = typer.Option(False, help="Also exit non-zero when a check only warns."),
+) -> None:
+    """Run quality checks and write reports/quality.json; exit 1 when a check fails."""
+    if not _validate(strict):
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -46,9 +56,15 @@ def build(allow_fail: bool = typer.Option(False, help="Build even if checks fail
 
 
 @app.command("metrics")
-def metrics_cmd() -> None:
+def metrics_cmd(
+    allow_incomplete: bool = typer.Option(False, help="Run even if the build skipped datasets."),
+) -> None:
     """Compute metric tables from processed data."""
-    typer.echo(f"[metrics] {pipeline.metrics()}")
+    try:
+        typer.echo(f"[metrics] {pipeline.metrics(allow_incomplete=allow_incomplete)}")
+    except RuntimeError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
 
 
 @app.command()
@@ -63,9 +79,13 @@ def run_all(
     refresh: bool = typer.Option(False, help="Re-download files that already exist."),
     allow_fail: bool = typer.Option(False, help="Build even if checks failed."),
 ) -> None:
-    """Fetch every source, validate, then build and compute metrics."""
+    """Fetch every source, validate, then build and compute metrics.
+
+    Stops with exit code 1 after validation if a check failed, unless --allow-fail is given.
+    """
     fetch(source="all", refresh=refresh)
-    validate()
+    if not _validate(strict=False) and not allow_fail:
+        raise typer.Exit(1)
     build(allow_fail=allow_fail)
-    metrics_cmd()
+    metrics_cmd(allow_incomplete=allow_fail)
     replicate()

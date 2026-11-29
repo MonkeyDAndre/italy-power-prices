@@ -38,6 +38,9 @@ def write_partitioned(df: pd.DataFrame, table: str) -> list[Path]:
         path = folder / f"{year}.parquet"
         storage.write_parquet(part.reset_index(drop=True), path)
         written.append(path)
+    for old in folder.glob("*.parquet"):  # partitions left by earlier builds
+        if old not in written:
+            old.unlink()
     return written
 
 

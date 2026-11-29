@@ -42,7 +42,16 @@ BENCHMARKS: tuple[Benchmark, ...] = (
         "we use ENTSO-E zonal prices, load-weighted",
     ),
     Benchmark("R2", "Italy daily price spread, 2025", 48, "EUR/MWh", 3, STORAGE_REPORT, "as R1"),
-    Benchmark("R3", "Italy midday price (11-14h), Sept 2025", 14, "EUR/MWh", 3, EER_2026, ""),
+    Benchmark(
+        "R3",
+        "Italy midday price (11-14h), Sept 2025",
+        14,
+        "EUR/MWh",
+        3,
+        EER_2026,
+        "the source value (14 EUR/MWh) is under verification; our Italian midday mean is far "
+        "higher, and 14 EUR/MWh is close to the Spain and France September 2025 midday means",
+    ),
     Benchmark(
         "R4",
         "Italy fossil share of evening-peak demand (19-20h), Sept 2025",

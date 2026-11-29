@@ -21,6 +21,10 @@ from italy_power.http import with_retries
 SOURCE = "entsoe"
 
 
+class Limiter(Protocol):
+    def acquire(self) -> None: ...
+
+
 class EntsoeClientLike(Protocol):
     def query_day_ahead_prices(
         self, country_code: str, start: pd.Timestamp, end: pd.Timestamp
@@ -111,11 +115,21 @@ _QUERIES: dict[str, _Query] = {
 
 
 def fetch_month(
-    client: EntsoeClientLike, dataset: str, area: str, month: date
+    client: EntsoeClientLike,
+    dataset: str,
+    area: str,
+    month: date,
+    limiter: Limiter | None = None,
 ) -> pd.DataFrame | None:
     start, end = month_bounds(month)
+
+    def attempt() -> pd.DataFrame:
+        if limiter is not None:
+            limiter.acquire()  # every attempt, including retries, is a request
+        return _QUERIES[dataset](client, area, start, end)
+
     try:
-        return with_retries(lambda: _QUERIES[dataset](client, area, start, end))
+        return with_retries(attempt)
     except NoMatchingDataError:
         return None
 
@@ -128,6 +142,7 @@ def fetch_all(
     start: date = config.START_DATE,
     *,
     workers: int = 1,
+    limiter: Limiter | None = None,
 ) -> FetchSummary:
     summary = FetchSummary()
     jobs: list[tuple[str, str, date]] = []
@@ -145,7 +160,7 @@ def fetch_all(
     # line happens in this thread as futures complete. The shared client is used from
     # several threads: requests sessions handle concurrent GETs.
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(fetch_month, client, *job): job for job in jobs}
+        futures = {pool.submit(fetch_month, client, *job, limiter): job for job in jobs}
         try:
             for future in as_completed(futures):
                 name, area, month = futures.pop(future)

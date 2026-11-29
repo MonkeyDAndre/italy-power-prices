@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict
 from datetime import date
 
-from italy_power import config, paths, replication
+from italy_power import config, http, paths, replication
 from italy_power.metrics.build import build_metrics
 from italy_power.sources import ecb, eex_auctions, eex_ngp, entsoe, worldbank
 from italy_power.transform import fuels, tables
@@ -18,7 +19,11 @@ def fetch(source: str, today: date, refresh: bool = False) -> dict[str, object]:
     if source == "entsoe":
         return asdict(
             entsoe.fetch_all(
-                entsoe.make_client(), today, refresh=refresh, workers=config.ENTSOE_WORKERS
+                entsoe.make_client(),
+                today,
+                refresh=refresh,
+                workers=config.ENTSOE_WORKERS,
+                limiter=http.RateLimiter(config.ENTSOE_MAX_REQUESTS_PER_MIN),
             )
         )
     if source == "worldbank":
@@ -46,10 +51,24 @@ def build(today: date, allow_fail: bool = False) -> dict[str, int]:
     rows = tables.build_electricity(skip=skip)
     if allow_fail or "gas" not in skip:
         rows |= fuels.build_fuels(today)
+    # Remember what was skipped: `metrics` must not mix freshly built and stale tables.
+    status = paths.interim_dir() / "build_status.json"
+    status.parent.mkdir(parents=True, exist_ok=True)
+    status.write_text(json.dumps({"skipped": sorted(skip)}), encoding="utf-8")
     return rows
 
 
-def metrics() -> dict[str, int]:
+def metrics(allow_incomplete: bool = False) -> dict[str, int]:
+    """Compute metric tables; refuse when the last build skipped datasets."""
+    status = paths.interim_dir() / "build_status.json"
+    if not status.exists():
+        raise RuntimeError("no build found: run `italy-power build` before `metrics`.")
+    skipped = json.loads(status.read_text(encoding="utf-8"))["skipped"]
+    if skipped and not allow_incomplete:
+        raise RuntimeError(
+            f"the last build skipped {', '.join(skipped)} because of failed checks, so metrics "
+            "would mix new and stale tables. Fix the data, or pass --allow-incomplete."
+        )
     return build_metrics()
 
 

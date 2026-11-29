@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import threading
 import time
+from collections import deque
 from collections.abc import Callable
 
 import requests
@@ -56,3 +58,37 @@ def with_retries[T](
                 raise
             sleep(base_delay * 2 ** (attempt - 1))
     raise AssertionError("unreachable")
+
+
+class RateLimiter:
+    """Thread-safe sliding-window limiter: at most `max_calls` acquisitions per `period` seconds."""
+
+    def __init__(
+        self,
+        max_calls: int,
+        period: float = 60.0,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if max_calls < 1:
+            raise ValueError("max_calls must be at least 1")
+        self._max_calls = max_calls
+        self._period = period
+        self._clock = clock
+        self._sleep = sleep
+        self._slots: deque[float] = deque()
+        self._lock = threading.Lock()
+
+    def acquire(self) -> None:
+        """Block until a call is allowed, then reserve its slot."""
+        with self._lock:
+            now = self._clock()
+            while self._slots and self._slots[0] <= now - self._period:
+                self._slots.popleft()
+            if len(self._slots) < self._max_calls:
+                self._slots.append(now)
+                return
+            # The window is full: take the slot of the oldest call once it expires.
+            slot = self._slots.popleft() + self._period
+            self._slots.append(slot)
+        self._sleep(max(0.0, slot - now))

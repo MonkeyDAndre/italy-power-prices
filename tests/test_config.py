@@ -39,3 +39,9 @@ def test_paths_follow_env_override(tmp_path, monkeypatch) -> None:
 
 def test_energy_conversion_constant() -> None:
     assert abs(config.MWH_PER_MMBTU - 0.293071) < 1e-9
+
+
+def test_download_parallelism_is_high_but_rate_guarded() -> None:
+    # ENTSO-E allows 400 requests/min per token; the guard stays well under it.
+    assert config.ENTSOE_WORKERS >= 12
+    assert 0 < config.ENTSOE_MAX_REQUESTS_PER_MIN <= 250
