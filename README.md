@@ -8,6 +8,8 @@ Germany-Luxembourg, Austria, Switzerland, Slovenia and Greece.
 
 **Live dashboard: <https://italy-power-prices.streamlit.app/>**
 
+![Home page of the dashboard: headline figures and the monthly average price of Italy and Spain](docs/images/home.png)
+
 The project has two parts:
 
 - a **data pipeline** (Python package `italy_power`) that downloads the data, checks its
@@ -52,6 +54,34 @@ Data up to 27 November 2026. 2025 is the latest full year.
 Each page explains its concepts first, then shows the results. Charts state their finding in
 the title, and every chart has its data table and a CSV download underneath. The sidebar filters
 choose the countries and the period. All hours are each country's local time.
+
+A few charts from the dashboard:
+
+**Gas influence.** In Italy gas sets the price in almost every evening hour; the midday solar
+hours of spring and summer are the main exception.
+
+![Heatmap of the share of gas-set prices in Italy by month and local hour](docs/images/gas_influence_heatmap.png)
+
+**Gas vs solar hours.** On weekdays Italian solar hours are barely cheaper than gas-peak hours;
+on weekends, with lower demand, the discount is much larger. Every other country shows a larger
+discount than Italy.
+
+![Discount of solar hours against gas-peak hours on weekdays and weekends, by country](docs/images/gas_vs_solar_weekday_weekend.png)
+
+**Evening peak.** The average summer day in Italy: solar covers midday, then gas takes over as
+the sun sets while demand peaks at 19:00-21:00.
+
+![Average summer day in Italy: load and generation by source, hour by hour](docs/images/evening_peak_daily_profile.png)
+
+**Daily spread.** The monthly mean gap between the dearest and cheapest hours of the day, for the
+eight countries.
+
+![Monthly mean daily price spread by country](docs/images/daily_spread_monthly.png)
+
+**Data explorer.** Every metric table can be browsed, charted and downloaded, with a guide to
+what each table and column means.
+
+![Data explorer with the guide to the metric tables](docs/images/data_explorer.png)
 
 ## How it works
 
@@ -125,7 +155,7 @@ data/processed/metrics/   metric tables read by the dashboard (committed)
 data/raw/, data/interim/  downloads and restricted inputs (local only, git-ignored)
 reports/                  quality.json (data checks) and replication.json
 docs/                     methodology, data dictionary, data sources, validation,
-                          decision records (adr/), design notes and plans
+                          decision records (adr/), design notes and plans, images/ (screenshots)
 tests/                    unit tests for the pipeline (no network) and dashboard tests
 .github/workflows/        ci.yml (tests on every push) and refresh.yml (data refresh)
 ```

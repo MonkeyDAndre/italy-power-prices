@@ -195,16 +195,17 @@ else:
         corr = f"correlation {np.corrcoef(x, y)[0, 1]:.2f}"
     else:
         corr = "correlation n/a"
-    fig.update_xaxes(title="Daily solar share of generation", tickformat=".0%")
     fig.update_yaxes(title="€/MWh")
+    charts.finish(
+        fig,
+        f"Daily spread against solar share, {label(scatter_area)}",
+        f"{len(pts):,} days, {corr}; least-squares line",
+        SOURCE,
+        hovermode="closest",
+    )
+    charts.set_x_title(fig, "Daily solar share of generation", tickformat=".0%")
     charts.show_chart(
-        charts.finish(
-            fig,
-            f"Daily spread against solar share, {label(scatter_area)}",
-            f"{len(pts):,} days, {corr}; least-squares line",
-            SOURCE,
-            hovermode="closest",
-        ),
+        fig,
         pts[["area", "local_date", "solar_share_daily", "spread_eur_mwh"]],
         "daily_spread_vs_solar_share",
     )

@@ -107,3 +107,15 @@ def test_legend_sits_right_of_plot_clear_of_title() -> None:
     assert layout.legend.orientation == "v"
     assert layout.legend.x > 1
     assert layout.margin.t == charts.TOP_MARGIN_PX
+
+
+def test_source_note_moves_below_an_x_axis_title() -> None:
+    df = pd.DataFrame({"x": [0, 1], "y": [1.0, 2.0], "g": ["IT", "IT"]})
+    fig = charts.line(df, "x", "y", "g", "Title", "Sub", "Source: test", "MW")
+    plain = next(a for a in fig.layout.annotations if a.name == "source")
+    assert plain.yshift == -charts.SOURCE_SHIFT_PX
+    charts.set_x_title(fig, "Local hour")
+    titled = next(a for a in fig.layout.annotations if a.name == "source")
+    assert fig.layout.xaxis.title.text == "Local hour"
+    assert titled.yshift == -charts.SOURCE_SHIFT_TITLED_PX
+    assert fig.layout.margin.b == charts.BOTTOM_MARGIN_TITLED_PX

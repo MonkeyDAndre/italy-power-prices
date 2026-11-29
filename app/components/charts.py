@@ -9,6 +9,10 @@ import streamlit as st
 from components import theme
 
 TOP_MARGIN_PX = 110  # room for the two-line title plus a gap above the plot
+# Source note below the x axis: under the tick labels, or under the axis title when there is one.
+SOURCE_SHIFT_PX = 32
+SOURCE_SHIFT_TITLED_PX = 56
+BOTTOM_MARGIN_TITLED_PX = 90
 
 
 def ordered_groups(df: pd.DataFrame, column: str | None) -> list[tuple[object, pd.DataFrame]]:
@@ -79,11 +83,22 @@ def finish(
         xref="paper",
         yref="paper",
         x=0,
-        y=-0.22,
+        y=0,
+        yanchor="top",
+        yshift=-SOURCE_SHIFT_PX,
         showarrow=False,
         xanchor="left",
         font={"size": 11, "color": theme.INK_SECONDARY},
+        name="source",
     )
+    return fig
+
+
+def set_x_title(fig: go.Figure, title: str, **axis: object) -> go.Figure:
+    """Give the x axis a title and move the source note below it, so the two never overlap."""
+    fig.update_xaxes(title=title, **axis)
+    fig.update_annotations(selector={"name": "source"}, yshift=-SOURCE_SHIFT_TITLED_PX)
+    fig.update_layout(margin={"b": BOTTOM_MARGIN_TITLED_PX})
     return fig
 
 

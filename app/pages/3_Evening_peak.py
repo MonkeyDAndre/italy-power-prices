@@ -189,7 +189,7 @@ else:
         "MW",
         colors=dict(PROFILE_SERIES.values()),
     )
-    fig.update_xaxes(title="Local hour (hour beginning)", dtick=2)
+    charts.set_x_title(fig, "Local hour (hour beginning)", dtick=2)
     charts.show_chart(
         fig,
         profile[["local_hour", *shown]].rename(columns={"local_hour": "local_hour_beginning"}),
