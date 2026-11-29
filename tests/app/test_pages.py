@@ -771,3 +771,61 @@ def test_explorer_export_cap_caption(metrics_fixture, monkeypatch) -> None:
     at = _explorer_page().run()
     assert not at.exception
     assert any("capped at the first 10 of 48 filtered rows" in c.value for c in at.caption)
+
+
+def _reports(tmp_reports: Path) -> None:
+    tmp_reports.mkdir(parents=True, exist_ok=True)
+    results = [
+        {"check": "schema", "dataset": "d", "area": "IT", "status": "pass", "detail": "ok"},
+        {"check": "coverage", "dataset": "d", "area": "ES", "status": "warn", "detail": "gap"},
+        {"check": "range", "dataset": "d", "area": "FR", "status": "fail", "detail": "bad"},
+        {"check": "range", "dataset": "d", "area": "DE_LU", "status": "warn", "detail": "odd"},
+    ]
+    (tmp_reports / "quality.json").write_text(
+        json.dumps({"summary": {"pass": 1, "warn": 2, "fail": 1}, "results": results})
+    )
+    rep = [
+        {"id": "R1", "description": "a", "ember_value": 1, "unit": "x", "tolerance": 1,
+         "source": "s", "note": "", "our_value": 1.1, "difference": 0.1, "status": "match"},
+        {"id": "R3", "description": "b", "ember_value": 14, "unit": "x", "tolerance": 3,
+         "source": "s", "note": "benchmark note", "our_value": 85.0, "difference": 71.0,
+         "status": "deviation"},
+    ]  # fmt: skip
+    (tmp_reports / "replication.json").write_text(json.dumps({"results": rep}))
+
+
+def _method_page() -> AppTest:
+    return AppTest.from_file(
+        str(APP / "pages" / "7_Methodology_and_quality.py"), default_timeout=60
+    )
+
+
+def test_methodology_quality_tiles_filter_and_replication(metrics_fixture) -> None:
+    _reports(paths.reports_dir())
+    at = _method_page().run()
+    assert not at.exception
+    assert [(m.label, m.value) for m in at.metric] == [
+        ("Checks: pass", "1"),
+        ("Checks: warn", "2"),
+        ("Checks: fail", "1"),
+    ]
+    frames = [d.value for d in at.dataframe]
+    assert len(frames[0]) == 3  # non-pass rows
+    at.multiselect(key="quality_status").set_value(["warn"]).run()
+    assert not at.exception
+    assert len(at.dataframe[0].value) == 2
+    repl = at.dataframe[1].value
+    assert list(repl["status"]) == ["match", "deviation"]
+    assert any("R3" in w.value and "benchmark note" in w.value for w in at.warning)
+
+
+def test_methodology_quality_missing_reports_show_info(
+    metrics_fixture, monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr(paths, "PROJECT_ROOT", tmp_path)
+    at = _method_page().run()
+    assert not at.exception
+    texts = " ".join(i.value for i in at.info)
+    assert "Quality report not available" in texts
+    assert "Replication report not available" in texts
+    assert "docs/methodology.md" in texts
