@@ -1,0 +1,55 @@
+name: Weekly data refresh
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Restore raw data cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/interim
+          key: raw-data-${{ github.run_id }}
+          restore-keys: raw-data-
+      # `all` fetches, validates, builds, computes metrics and replicates. It exits with a
+      # non-zero code right after validation when a data check fails, so a failed check stops
+      # the job before anything is built or committed.
+      - name: Run pipeline
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+        run: uv run italy-power all
+      - name: Save raw data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            data/interim
+          key: raw-data-${{ github.run_id }}
+      - name: Commit refreshed data
+        run: |
+          git config user.name "data-refresh-bot"
+          git config user.email "data-refresh-bot@users.noreply.github.com"
+          git add data/processed reports
+          git diff --cached --quiet || git commit -m "chore(data): weekly refresh"
+          git push
