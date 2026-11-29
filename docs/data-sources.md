@@ -17,7 +17,8 @@ Quality results quoted below come from `reports/quality.json` (run on 2026-11-28
 ## ENTSO-E Transparency Platform
 
 - **What we use:** day-ahead prices (14 areas: seven Italian zones and ES, FR, DE_LU, AT, CH, SI,
-  GR), actual total load (Italy, its seven zones, ES) and actual generation per production type
+  GR), actual total load (Italy, its seven zones and the
+  seven neighbours) and actual generation per production type
   (same areas as load).
 - **URL:** https://transparency.entsoe.eu (API: https://web-api.tp.entsoe.eu).
 - **Resolution and history:** from 2024-01-01 to the latest published interval. Prices are hourly

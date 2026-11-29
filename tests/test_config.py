@@ -27,7 +27,7 @@ def test_datasets_cover_expected_areas() -> None:
         by_name["day_ahead_prices"].areas
     )
     for name in ("load", "generation"):
-        assert by_name[name].areas == (config.ITALY, *config.ITALIAN_ZONES, "ES")
+        assert by_name[name].areas == (config.ITALY, *config.ITALIAN_ZONES, *config.NEIGHBOURS)
 
 
 def test_paths_follow_env_override(tmp_path, monkeypatch) -> None:
@@ -45,3 +45,9 @@ def test_download_parallelism_is_high_but_rate_guarded() -> None:
     # ENTSO-E allows 400 requests/min per token; the guard stays well under it.
     assert config.ENTSOE_WORKERS >= 12
     assert 0 < config.ENTSOE_MAX_REQUESTS_PER_MIN <= 250
+
+
+def test_area_time_zones() -> None:
+    assert config.area_tz("IT") == "Europe/Rome"
+    assert config.area_tz("ES") == "Europe/Rome"
+    assert config.area_tz("GR") == "Europe/Athens"

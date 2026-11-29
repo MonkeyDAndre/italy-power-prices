@@ -35,22 +35,22 @@ BENCHMARKS: tuple[Benchmark, ...] = (
         "R1",
         "Italy daily price spread, 2024",
         46,
-        "EUR/MWh",
+        "€/MWh",
         3,
         STORAGE_REPORT,
         "Ember uses the Italian market operator's national price; "
         "we use ENTSO-E zonal prices, load-weighted",
     ),
-    Benchmark("R2", "Italy daily price spread, 2025", 48, "EUR/MWh", 3, STORAGE_REPORT, "as R1"),
+    Benchmark("R2", "Italy daily price spread, 2025", 48, "€/MWh", 3, STORAGE_REPORT, "as R1"),
     Benchmark(
         "R3",
         "Italy midday price (11-14h), Sept 2025",
         14,
-        "EUR/MWh",
+        "€/MWh",
         3,
         EER_2026,
-        "the source value (14 EUR/MWh) is under verification; our Italian midday mean is far "
-        "higher, and 14 EUR/MWh is close to the Spain and France September 2025 midday means",
+        "the source value (€14/MWh) is under verification; our Italian midday mean is far "
+        "higher, and €14/MWh is close to the Spain and France September 2025 midday means",
     ),
     Benchmark(
         "R4",
@@ -88,8 +88,8 @@ BENCHMARKS: tuple[Benchmark, ...] = (
         STORAGE_REPORT,
         "evening peak taken as 19-20h",
     ),
-    Benchmark("R7", "Italy average price, March 2026", 143, "EUR/MWh", 3, SPAIN_2026, ""),
-    Benchmark("R8", "Spain average price, March 2026", 42, "EUR/MWh", 3, SPAIN_2026, ""),
+    Benchmark("R7", "Italy average price, March 2026", 143, "€/MWh", 3, SPAIN_2026, ""),
+    Benchmark("R8", "Spain average price, March 2026", 42, "€/MWh", 3, SPAIN_2026, ""),
     Benchmark(
         "R9a",
         "Italy gas-influenced hours, Jan-May 2026",

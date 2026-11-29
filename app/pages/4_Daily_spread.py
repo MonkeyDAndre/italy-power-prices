@@ -12,13 +12,12 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from components import benchmarks, charts, data, filters, theme
+from components import charts, data, filters, theme
 
 from italy_power import config
 
 st.set_page_config(page_title="Daily spread", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform; author's calculations"
-DEFAULT_AREAS = [config.ITALY, "IT_SICI", "IT_SARD", "IT_NORD"]
 MIN_SCATTER_POINTS = 3
 
 
@@ -71,11 +70,11 @@ if pd.isna(it_before) or pd.isna(it_now):
     verb = "was"
 else:
     verb = "rose to" if it_now > it_before else ("fell to" if it_now < it_before else "was")
-zones = this_year[this_year.index.isin(config.ITALIAN_ZONES)]
+others = this_year[this_year.index.isin(config.NEIGHBOURS)].dropna()
 head = f"Italy's daily price spread {verb} {eur(it_now)}/MWh in {year}"
-if not zones.empty:
-    top = zones.sort_values(ascending=False, kind="stable").index[0]
-    head += f"; {label(str(top))} reached {eur(zones[top])}"
+if not others.empty:
+    top = others.sort_values(ascending=False, kind="stable").index[0]
+    head += f"; highest among neighbours: {label(str(top))} at {eur(others[top])}"
 st.header(head)
 first_day = core[core["local_date"].dt.year == year]["local_date"].min()
 st.caption(
@@ -83,8 +82,7 @@ st.caption(
     + (f"; {year - 1} mean for Italy: {eur(it_before)}/MWh." if pd.notna(it_before) else ".")
 )
 
-allowed = [a for a in [config.ITALY, *config.ITALIAN_ZONES] if a in set(core["area"])]
-flt = filters.sidebar(DEFAULT_AREAS, allow=allowed)
+flt = filters.sidebar(allow=data.countries("daily_spread"))
 areas, start, end = flt.areas, flt.start, flt.end
 daily = data.query(
     f"""
@@ -115,9 +113,9 @@ else:
             "spread_eur_mwh",
             "area",
             f"Monthly mean daily spread, {start:%b %Y} to {end:%b %Y}",
-            "Mean over days of (7 highest minus 7 lowest hourly prices), EUR/MWh",
+            "Mean over days of (7 highest minus 7 lowest hourly prices), €/MWh",
             SOURCE,
-            "EUR/MWh",
+            "€/MWh",
             colors=theme.AREA_COLORS,
         ),
         monthly,
@@ -131,7 +129,7 @@ if box_data.empty:
     st.info("No spread data for this selection.")
 else:
     fig = go.Figure()
-    for area, part in box_data.groupby("area", sort=False):
+    for area, part in charts.ordered_groups(box_data, "area"):
         fig.add_trace(
             go.Box(
                 y=part["spread_eur_mwh"],
@@ -140,12 +138,12 @@ else:
                 boxmean=True,
             )
         )
-    fig.update_yaxes(title="EUR/MWh")
+    fig.update_yaxes(title="€/MWh")
     charts.show_chart(
         charts.finish(
             fig,
             f"Daily spreads by area, {start:%b %Y} to {end:%b %Y}",
-            "Box: quartiles and median; dashed line: mean; whiskers: 1.5 x IQR; EUR/MWh",
+            "Box: quartiles and median; dashed line: mean; whiskers: 1.5 x IQR; €/MWh",
             SOURCE,
             hovermode="closest",
         ),
@@ -198,7 +196,7 @@ else:
     else:
         corr = "correlation n/a"
     fig.update_xaxes(title="Daily solar share of generation", tickformat=".0%")
-    fig.update_yaxes(title="EUR/MWh")
+    fig.update_yaxes(title="€/MWh")
     charts.show_chart(
         charts.finish(
             fig,
@@ -213,14 +211,80 @@ else:
 
 # 5. Battery arbitrage
 st.subheader("Battery arbitrage: upper bound")
+st.markdown(
+    "A battery earns from the daily spread by charging when power is cheap and discharging "
+    "when it is expensive. To put a value on that, take a battery of **1 MW** of power that "
+    "stores either **2 MWh** (a 2-hour battery) or **4 MWh** (a 4-hour battery) and let it make "
+    "**one full cycle a day**: it buys in the d cheapest hours of the day and sells in the d "
+    "most expensive ones (d = 2 or 4). Charging and discharging lose energy: of every MWh "
+    "bought, 85% comes back out. The value of the day is then\n\n"
+    "**daily value = 0.85 x sum of the d highest hourly prices - sum of the d lowest hourly "
+    "prices**\n\n"
+    "in € per MW of battery power. When the spread is too small to cover the 15% lost, the "
+    "value is negative and the battery would stay idle that day."
+)
+ex_year = year if latest.month == 12 and latest.day == 31 else year - 1
+ex_days = data.query(
+    """
+    SELECT local_date, arbitrage_2h_eur_mw AS value FROM daily_spread
+    WHERE area = ? AND year(local_date) = ? AND arbitrage_2h_eur_mw IS NOT NULL
+    ORDER BY value
+    """,
+    [config.ITALY, ex_year],
+)
+if not ex_days.empty:
+    ex = ex_days.iloc[len(ex_days) // 2]
+    ex_hours = data.query(
+        f"""
+        SELECT hour({data.LOCAL_TIME}) AS hour, price_eur_mwh AS price FROM prices_hourly
+        WHERE area = ? AND CAST({data.LOCAL_TIME} AS DATE) = ? AND price_eur_mwh IS NOT NULL
+        ORDER BY price
+        """,
+        [config.ITALY, ex["local_date"]],
+    )
+    if len(ex_hours) >= 4:
+        low, high = ex_hours.head(2), ex_hours.tail(2).iloc[::-1]
+
+        def hours_text(rows: pd.DataFrame) -> str:
+            return " and ".join(
+                f"{int(r.hour):02d}:00 ({eur(r.price, 2)})" for r in rows.itertuples()
+            )
+
+        st.markdown(
+            f"For example, on {ex['local_date']:%d %B %Y}, the median day of {ex_year} for a "
+            f"2-hour battery in Italy, the two cheapest hours were {hours_text(low)} and the "
+            f"two most expensive {hours_text(high)}. The battery buys 2 MWh for "
+            f"{eur(low['price'].sum(), 2)}, sells 0.85 x 2 MWh for "
+            f"0.85 x {eur(high['price'].sum(), 2)} = {eur(0.85 * high['price'].sum(), 2)}, "
+            f"and keeps {eur(ex['value'], 2)} per MW."
+        )
+st.markdown(
+    "This is an **upper bound**, not a revenue forecast. It assumes the battery knows all "
+    "the day's prices in advance, it does not check that the cheap hours come before the "
+    "expensive ones, and it ignores battery wear, grid fees, the other services a battery can "
+    "sell and the fact that many batteries charging and discharging would themselves narrow "
+    "the spread. Read it as the most that the day-ahead price pattern offers, useful to "
+    "compare years and countries."
+)
+
 arb = daily.copy()
 arb["year"] = arb["local_date"].dt.year.astype(str)
-st.caption(
-    "Upper bound: perfect foresight, one cycle per day, 85 % round-trip efficiency; "
-    "not a revenue forecast. Annual value = sum of the positive daily values per MW of power "
-    "within the selected period (the first and last year may be partial)."
+
+
+def year_label(year: str) -> str:
+    covers_all = start <= date(int(year), 1, 1) and end >= date(int(year), 12, 31)
+    return year if covers_all else f"{year} (partial)"
+
+
+st.markdown(
+    "The charts add up the daily values over each year, counting idle days as zero: the "
+    "most a battery could earn per MW of power in a year. Years not fully inside the "
+    "selected period are partial."
 )
-for column, name in (("arbitrage_2h_eur_mw", "2 h"), ("arbitrage_4h_eur_mw", "4 h")):
+for column, name, hours in (
+    ("arbitrage_2h_eur_mw", "2 h", "2-hour"),
+    ("arbitrage_4h_eur_mw", "4 h", "4-hour"),
+):
     part = arb.dropna(subset=[column])
     annual = (
         part.assign(value=part[column].clip(lower=0))
@@ -231,16 +295,27 @@ for column, name in (("arbitrage_2h_eur_mw", "2 h"), ("arbitrage_4h_eur_mw", "4 
     if annual.empty:
         st.info(f"No {name} arbitrage data for this selection.")
         continue
+    it_full = annual[
+        (annual["area"] == config.ITALY) & (annual["year"].map(year_label) == annual["year"])
+    ]
+    if it_full.empty:
+        arb_title = f"Annual {name} battery arbitrage value per MW, by year and country"
+    else:
+        last = it_full.iloc[-1]
+        arb_title = (
+            f"Italy: a {hours} battery could earn at most {eur(last['value'])} per MW "
+            f"in {last['year']}"
+        )
     charts.show_chart(
         charts.bars(
             annual,
             "year",
             "value",
             "area",
-            f"Annual {name} battery arbitrage value per MW, by year and area",
-            "Sum of positive daily values, EUR per MW of power; upper bound",
+            arb_title,
+            "Sum of positive daily values, € per MW of power per year; upper bound",
             SOURCE,
-            "EUR per MW per year",
+            "€ per MW per year",
             colors=theme.AREA_COLORS,
         ),
         annual.rename(columns={"value": "arbitrage_value_eur_per_mw"}),
@@ -257,43 +332,32 @@ profitable = (
     .reset_index()
 )
 
-
-def year_label(year: str) -> str:
-    covers_all = start <= date(int(year), 1, 1) and end >= date(int(year), 12, 31)
-    return year if covers_all else f"{year} (partial)"
-
-
 if profitable.empty:
     st.info("No arbitrage data for this selection.")
 else:
     profitable["Area"] = profitable["area"].map(label)
     profitable["Year"] = profitable["year"].map(year_label)
-    st.markdown("**Profitable days per year** (daily value above zero)")
+    st.markdown(
+        "**Days worth a cycle.** How many days per year had a positive value, that is a "
+        "spread wide enough to cover the 15% of energy lost in the cycle. On the other days the "
+        "battery would stay idle."
+    )
     st.dataframe(
         profitable.rename(
             columns={
-                "days": "Days",
-                "profitable_2h": "Profitable days, 2 h",
-                "profitable_4h": "Profitable days, 4 h",
+                "days": "Days with prices",
+                "profitable_2h": "Days with positive value, 2 h",
+                "profitable_4h": "Days with positive value, 4 h",
             }
         )[
             [
                 "Area",
                 "Year",
-                "Days",
-                "Profitable days, 2 h",
-                "Profitable days, 4 h",
+                "Days with prices",
+                "Days with positive value, 2 h",
+                "Days with positive value, 4 h",
             ]
         ],
         hide_index=True,
         width="stretch",
     )
-    st.caption(
-        "With one cycle per day, a battery can run at most one profitable cycle per profitable "
-        "day; the table shows how many such days each area had per year "
-        "(partial years marked)."
-    )
-
-
-# 6. Benchmarks
-benchmarks.panel(["R1", "R2"])

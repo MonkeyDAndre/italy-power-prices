@@ -14,6 +14,15 @@ from italy_power import config, paths
 from italy_power.metrics.build import METRIC_TABLES
 
 
+def local_time(column: str = "timestamp") -> str:
+    """SQL for the local wall-clock time of `column`, in each row's area time zone."""
+    cases = " ".join(f"WHEN '{a}' THEN '{tz}'" for a, tz in config.AREA_TZ.items())
+    return f"timezone(CASE area {cases} ELSE '{config.LOCAL_TZ}' END, {column})"
+
+
+LOCAL_TIME = local_time()
+
+
 def metrics_dir() -> Path:
     return paths.processed_dir() / "metrics"
 
@@ -41,6 +50,15 @@ def available_areas() -> list[str]:
     return [a for a in order if a in found]
 
 
+def countries(table: str = "prices_hourly") -> list[str]:
+    """Italy as a single national aggregate plus every neighbour that `table` has data for.
+
+    Bidding zones are left out on purpose: comparisons are between countries.
+    """
+    found = set(query(f"SELECT DISTINCT area FROM {table}")["area"])
+    return [a for a in (config.ITALY, *config.NEIGHBOURS) if a in found]
+
+
 def date_range() -> tuple[date, date]:
     out = query("SELECT min(local_date) AS lo, max(local_date) AS hi FROM gas_influence_hourly")
     return out["lo"].iloc[0].date(), out["hi"].iloc[0].date()
@@ -53,8 +71,3 @@ def _read_json(name: str) -> Any:
 
 def load_quality() -> dict[str, Any]:
     return _read_json("quality.json") or {}
-
-
-def load_replication() -> list[dict[str, Any]]:
-    payload = _read_json("replication.json")
-    return list(payload["results"]) if payload else []

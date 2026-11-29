@@ -8,6 +8,17 @@ import streamlit as st
 
 from components import theme
 
+TOP_MARGIN_PX = 110  # room for the two-line title plus a gap above the plot
+
+
+def ordered_groups(df: pd.DataFrame, column: str | None) -> list[tuple[object, pd.DataFrame]]:
+    """Groups of `df` by `column`, areas in house order (Italy first), other keys as found."""
+    if column is None:
+        return [(None, df)]
+    order = {a: i for i, a in enumerate(theme.AREA_LABELS)}
+    groups = list(df.groupby(column, sort=False))
+    return sorted(groups, key=lambda g: order.get(str(g[0]), len(order)))
+
 
 def show_chart(fig: go.Figure, df: pd.DataFrame, name: str) -> None:
     """Render a chart followed by its data table and CSV download (`name` must be unique)."""
@@ -32,18 +43,37 @@ def finish(
             f"color:{theme.INK_SECONDARY}'>{subtitle}</span>",
             "x": 0,
             "xanchor": "left",
+            "yref": "container",
+            "y": 1,
+            "yanchor": "top",
+            "pad": {"t": 12},
         },
         font={"family": theme.FONT, "color": theme.INK, "size": 13},
         paper_bgcolor=theme.SURFACE,
         plot_bgcolor=theme.SURFACE,
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0, "title": None},
+        # vertical legend right of the plot, clear of the title; Plotly widens the right
+        # margin to fit it however many series there are
+        legend={
+            "orientation": "v",
+            "xanchor": "left",
+            "x": 1.01,
+            "yanchor": "top",
+            "y": 1,
+            "title": None,
+        },
         hovermode=hovermode,
-        margin={"l": 10, "r": 10, "t": 90, "b": 70},
+        margin={"l": 10, "r": 10, "t": TOP_MARGIN_PX, "b": 70},
     )
     fig.update_xaxes(
-        showgrid=False, linecolor=theme.BASELINE, ticks="outside", tickcolor=theme.BASELINE
+        showgrid=False,
+        linecolor=theme.BASELINE,
+        ticks="outside",
+        tickcolor=theme.BASELINE,
+        automargin=True,
     )
-    fig.update_yaxes(gridcolor=theme.GRID, zeroline=False, linecolor=theme.BASELINE)
+    fig.update_yaxes(
+        gridcolor=theme.GRID, zeroline=False, linecolor=theme.BASELINE, automargin=True
+    )
     fig.add_annotation(
         text=source,
         xref="paper",
@@ -70,7 +100,7 @@ def line(  # noqa: PLR0917
     percent: bool = False,
 ) -> go.Figure:
     fig = go.Figure()
-    groups = df.groupby(color, sort=False) if color else [(None, df)]
+    groups = ordered_groups(df, color)
     for key, part in groups:
         name = theme.AREA_LABELS.get(str(key), str(key)) if key is not None else y_title
         fig.add_trace(
@@ -100,7 +130,7 @@ def bars(  # noqa: PLR0917
     barmode: str = "group",
 ) -> go.Figure:
     fig = go.Figure()
-    groups = df.groupby(color, sort=False) if color else [(None, df)]
+    groups = ordered_groups(df, color)
     for key, part in groups:
         name = theme.AREA_LABELS.get(str(key), str(key)) if key is not None else y_title
         fig.add_trace(

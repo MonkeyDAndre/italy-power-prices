@@ -26,6 +26,19 @@ def test_add_local_time_uses_rome_time() -> None:
     assert out["season"].tolist() == ["summer", "winter"]
 
 
+def test_add_local_time_uses_each_area_time_zone() -> None:
+    # 2025-07-01 21:30 UTC: 23:30 in Rome, already 00:30 of the next day in Athens
+    ts = pd.Timestamp("2025-07-01 21:30", tz="UTC")
+    df = pd.DataFrame({"area": ["IT", "ES", "GR"], "timestamp": [ts, ts, ts]})
+    out = common.add_local_time(df)
+    assert out["local_hour"].tolist() == [23, 23, 0]
+    assert out["local_date"].tolist() == [
+        pd.Timestamp("2025-07-01"),
+        pd.Timestamp("2025-07-01"),
+        pd.Timestamp("2025-07-02"),
+    ]
+
+
 def test_categories_are_disjoint() -> None:
     assert not (common.RENEWABLE & common.FOSSIL)
     assert not (common.RENEWABLE & common.STORAGE)

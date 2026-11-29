@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd
 import streamlit as st
-from components import benchmarks, charts, data, filters, theme, titles
+from components import charts, data, filters, theme, titles
 
 st.set_page_config(page_title="Gas hours vs solar hours", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform; author's calculations"
@@ -43,7 +43,7 @@ def discount(solar: float, gas: float) -> float:
 
 def window_prices(start: object, end: object, areas: list[str]) -> pd.DataFrame:
     """Load-weighted and simple mean price per area and window from hourly prices."""
-    local = "timezone('Europe/Rome', timestamp)"
+    local = data.LOCAL_TIME
     return data.query(
         f"""
         SELECT area, {window_case(f"hour({local})")} AS window,
@@ -109,26 +109,131 @@ year = max(full_years) if full_years else years_present[-1]
 year_label = f"{year}" if year in full_years else f"{year} to date"
 
 y_start, y_end = f"{year}-01-01", f"{year}-12-31"
-head_simple = solar_discounts(interval_means(y_start, y_end, ["IT", "ES"]), "price")
-head_w = solar_discounts(window_prices(y_start, y_end, ["IT", "ES"]), "weighted")
-# Load-weighted is primary (as the bars below); simple mean only where an area has no load data.
-head = {
-    a: head_w[a] if pd.notna(head_w.get(a, NAN)) else head_simple.get(a, NAN) for a in ("IT", "ES")
-}
-st.header(
-    f"In {year_label}, solar hours were {pct(head['IT'])} cheaper than gas-peak hours "
-    f"in Italy, against {pct(head['ES'])} in Spain"
-)
-st.caption(
-    "Discount of solar hours (07-15) against gas-peak hours (00-05 and 17-22), "
-    "load-weighted mean price per window. On a simple mean: "
-    f"Italy {pct(head_simple.get('IT', NAN))}, Spain {pct(head_simple.get('ES', NAN))}."
-)
 
-flt = filters.sidebar(["IT", "ES"])
+# 1. What we compare
+it_windows = window_prices(y_start, y_end, ["IT"])
+it_prices = it_windows.set_index("window")["weighted"] if not it_windows.empty else pd.Series()
+it_gas, it_solar = it_prices.get("gas_peak", NAN), it_prices.get("solar", NAN)
+st.subheader("What we compare")
+example = ""
+if pd.notna(it_gas) and pd.notna(it_solar):
+    example = (
+        f" For example, in {year_label} Italian power cost on average {eur(it_gas)} in gas-peak "
+        f"hours and {eur(it_solar)} in solar hours, so the discount was 1 - "
+        f"{it_solar:,.1f} / {it_gas:,.1f} = {pct(discount(it_solar, it_gas))}."
+    )
+st.markdown(
+    "Every day is split into fixed windows of local time, each country on its own clock:\n\n"
+    "- **Solar hours**, 07:00-16:00: when solar panels produce most of their output.\n"
+    "- **Gas-peak hours**, 00:00-06:00 and 17:00-23:00: night and evening, when there is no "
+    "solar output and gas plants are needed most.\n"
+    "- **Other hours**, 06:00-07:00, 16:00-17:00 and 23:00-24:00: the transitions.\n\n"
+    "The **discount of solar "
+    "hours** is how much cheaper power is in solar hours than in gas-peak hours, as a share of "
+    "the gas-peak price:\n\n"
+    "**discount = 1 - average price in solar hours / average price in gas-peak hours**"
+    "\n\n"
+    f"{example.strip()}\n\n"
+    "A larger discount means solar is pushing midday prices further below the gas-driven "
+    "evening prices: more value in moving consumption to midday, or in storing cheap midday "
+    "power for the evening. A discount near zero means solar hours are priced almost like gas "
+    "hours; a negative discount means they were more expensive. Averages are load-weighted "
+    "where load data exist and simple means elsewhere."
+)
+# 2. Headline
+st.header(f"How much cheaper solar hours were in {year_label}")
+head_options = data.countries()
+head_areas = st.multiselect(
+    "Countries to compare",
+    head_options,
+    default=[a for a in ("IT", "ES") if a in head_options],
+    format_func=lambda a: theme.AREA_LABELS.get(a, a),
+    key="head_areas",
+)
+head_simple = (
+    solar_discounts(interval_means(y_start, y_end, head_areas), "price") if head_areas else {}
+)
+head_w = (
+    solar_discounts(window_prices(y_start, y_end, head_areas), "weighted") if head_areas else {}
+)
+# Load-weighted is primary (as the bars below); simple mean only where an area has no load data.
+head = pd.DataFrame(
+    {
+        "area": head_areas,
+        "discount_load_weighted": [head_w.get(a, NAN) for a in head_areas],
+        "discount_simple_mean": [head_simple.get(a, NAN) for a in head_areas],
+    }
+)
+head["discount"] = head["discount_load_weighted"].where(
+    head["discount_load_weighted"].notna(), head["discount_simple_mean"]
+)
+head = head.dropna(subset=["discount"])
+if head.empty:
+    st.info("Select at least one country with data.")
+else:
+    head["country"] = head["area"].map(lambda a: theme.AREA_LABELS.get(a, a))
+    disc = head.set_index("area")["discount"]
+    others = disc.drop("IT", errors="ignore")
+    if "IT" not in disc:
+        head_title = f"Discount of solar hours against gas-peak hours in {year_label}"
+    else:
+        head_title = f"In {year_label}, the solar-hour discount was {pct(disc['IT'])} in Italy"
+        if len(others) == 1:
+            other = theme.AREA_LABELS.get(others.index[0], others.index[0])
+            head_title += f", against {pct(others.iloc[0])} in {other}"
+        elif len(others) > 1:
+            head_title += (
+                f", against {pct(others.min())} to {pct(others.max())} in the other countries "
+                "selected"
+            )
+    weighted = [
+        theme.AREA_LABELS.get(a, a)
+        for a in head.loc[head["discount_load_weighted"].notna(), "area"]
+    ]
+    simple = [
+        theme.AREA_LABELS.get(a, a) for a in head.loc[head["discount_load_weighted"].isna(), "area"]
+    ]
+    basis = []
+    if weighted:
+        basis.append(f"load-weighted for {', '.join(weighted)}")
+    if simple:
+        basis.append(f"simple mean for {', '.join(simple)} (no load data)")
+    fig = charts.bars(
+        head,
+        "country",
+        "discount",
+        "area",
+        head_title,
+        "Discount of solar hours against gas-peak hours (1 - solar / gas-peak price), "
+        + "; ".join(basis),
+        SOURCE,
+        "Discount",
+        colors=theme.AREA_COLORS,
+    )
+    fig.update_yaxes(tickformat=".0%")
+    fig.update_traces(hovertemplate="%{y:.1%}")
+    fig.update_layout(showlegend=False)
+    charts.show_chart(
+        fig,
+        head[["area", "discount", "discount_load_weighted", "discount_simple_mean"]].rename(
+            columns={
+                "discount": "discount_share",
+                "discount_load_weighted": "discount_load_weighted_share",
+                "discount_simple_mean": "discount_simple_mean_share",
+            }
+        ),
+        "gas_vs_solar_headline",
+    )
+    simple_text = ", ".join(
+        f"{theme.AREA_LABELS.get(a, a)} {pct(s)}"
+        for a, s in zip(head["area"], head["discount_simple_mean"], strict=True)
+    )
+    st.caption(f"On a simple mean of hourly prices: {simple_text}.")
+
+flt = filters.sidebar()
 areas, start, end = flt.areas, flt.start, flt.end
 
-# 2. Average price per window
+# 3. Average price per window
 st.subheader("Average price by hour window")
 win = window_prices(start, end, areas)
 if win.empty:
@@ -137,8 +242,12 @@ else:
     order = list(WINDOW_LABELS)
     win = win.sort_values("window", key=lambda s: s.map(order.index))
     win["label"] = win["window"].map(WINDOW_LABELS)
+    # load-weighted where the area has load, simple mean elsewhere
+    win["price"] = win["weighted"].where(win["weighted"].notna(), win["simple"])
+    weighted_areas = sorted(set(win.loc[win["weighted"].notna(), "area"]), key=areas.index)
+    simple_areas = [a for a in areas if a in set(win["area"]) and a not in weighted_areas]
     focus = titles.focus_area(list(win["area"].unique()))
-    by_window = win[win["area"] == focus].set_index("window")["weighted"] if focus else None
+    by_window = win[win["area"] == focus].set_index("window")["price"] if focus else None
     win_title = "Average day-ahead price by hour window"
     if by_window is not None:
         win_title = gap_title(
@@ -148,19 +257,25 @@ else:
             by_window.get("solar", NAN),
             by_window.get("gas_peak", NAN),
         )
+    names = lambda items: ", ".join(theme.AREA_LABELS.get(a, a) for a in items)  # noqa: E731
+    basis = []
+    if weighted_areas:
+        basis.append(f"load-weighted for {names(weighted_areas)}")
+    if simple_areas:
+        basis.append(f"simple mean for {names(simple_areas)} (no load data)")
     charts.show_chart(
         charts.bars(
             win,
             "label",
-            "weighted",
+            "price",
             "area",
             win_title,
-            "Load-weighted average day-ahead price by hour window, €/MWh",
+            "Average day-ahead price by hour window, €/MWh: " + "; ".join(basis),
             SOURCE,
             "€/MWh",
             colors=theme.AREA_COLORS,
         ),
-        win.drop(columns="label").rename(
+        win.drop(columns=["label", "price"]).rename(
             columns={
                 "weighted": "price_load_weighted_eur_mwh",
                 "simple": "price_simple_mean_eur_mwh",
@@ -180,7 +295,8 @@ else:
     )
     st.dataframe(table, width="stretch")
 
-# 3. Monthly discount
+# 4. Monthly discount
+st.subheader("Discount month by month")
 monthly = data.query(
     f"""
     SELECT area, month,
@@ -211,9 +327,20 @@ else:
         monthly.rename(columns={"discount": "discount_share"}),
         "gas_vs_solar_monthly_discount",
     )
+    st.caption(
+        "Each point compares the average price of solar hours with that of gas-peak hours in "
+        "the same month. The discount is usually larger in spring and summer, when solar output "
+        "is high, and shrinks in winter; below zero, solar hours were more expensive."
+    )
 
-# 4. Mix classes
+# 5. Mix classes
 st.subheader("Gas-dependent against solar-rich hours")
+st.markdown(
+    "Fixed windows ignore the weather: a cloudy noon still counts as a solar hour. Here hours "
+    "are classed by what actually generated the power: **solar-rich** hours have a solar share "
+    "of generation above 20%, **gas-dependent** hours a gas share above 20%. An hour can be "
+    "both, or neither."
+)
 mix = data.query(
     f"""
     SELECT area, mix_class, sum(price_eur_mwh * intervals) / sum(intervals) AS price,
@@ -225,9 +352,16 @@ mix = data.query(
     """,
     [start, end, *areas],
 )
+mix_missing = [a for a in areas if a not in set(mix["area"])]
 if mix.empty:
     st.info("No generation-mix data for this selection.")
 else:
+    if mix_missing:
+        st.caption(
+            "No generation data for this period; not shown: "
+            + ", ".join(theme.AREA_LABELS.get(a, a) for a in mix_missing)
+            + "."
+        )
     mix["label"] = mix["mix_class"].map(MIX_LABELS).fillna(mix["mix_class"])
     mix = mix.sort_values("label")
     mix_focus = titles.focus_area(list(mix["area"].unique()))
@@ -270,15 +404,9 @@ else:
         + "."
     )
 
-# 5. Zero or negative prices in solar hours
+# 6. Zero or negative prices in solar hours
 st.subheader("Zero and negative prices in solar hours")
-all_areas = data.available_areas()
-zero_areas = st.multiselect(
-    "Areas for zero and negative prices",
-    all_areas,
-    default=[a for a in all_areas if a.startswith("IT_")],
-    format_func=lambda a: theme.AREA_LABELS.get(a, a),
-)
+zero_areas = areas
 zero = pd.DataFrame()
 if not zero_areas:
     st.info("Select at least one area.")
@@ -312,7 +440,7 @@ else:
         fig.update_traces(hovertemplate="%{y:,.0f}")
         charts.show_chart(fig, zero, "gas_vs_solar_zero_negative_prices")
 
-# 6. Weekday / weekend
+# 7. Weekday / weekend
 st.subheader("Weekdays and weekends")
 split = data.query(
     f"""
@@ -323,26 +451,55 @@ split = data.query(
     """,
     [start, end, *areas],
 )
+st.markdown(
+    "On weekends demand is lower while solar output is the same, so solar covers a larger part "
+    "of midday demand and can push midday prices further down. The chart compares the discount "
+    "of solar hours on weekdays (Monday-Friday) and on weekends (Saturday-Sunday)."
+)
 if split.empty:
     st.info("No weekday and weekend data for this selection.")
 else:
-    split["day type"] = split["weekend"].map({True: "Weekend", False: "Weekday"})
-    split["window"] = split["window"].map(WINDOW_LABELS)
-    split["area"] = split["area"].map(lambda a: theme.AREA_LABELS.get(a, a))
-    wide = split.pivot_table(index=["area", "window"], columns="day type", values="price")
-    st.dataframe(wide.map(eur), width="stretch")
-    st.caption("Simple mean of hourly prices; this table carries no load weights.")
-
-# 7. Explanation
-st.subheader("How to read this")
-st.markdown(
-    "The windows are fixed local hours: gas-peak hours are 00-06 and 17-23 (hour-beginning "
-    "0-5 and 17-22) and solar hours are 07-16 (hour-beginning 7-15), following the Ember "
-    "definition. The other hours are the shoulders. Hours are also classed by the generation "
-    "mix: gas-dependent hours have a gas share of generation above 20% and solar-rich hours a "
-    "solar share above 20%. The discount is 1 - solar / gas-peak price."
-)
-
-# 8. Benchmark
-benchmarks.panel(["R3"])
-st.caption("This benchmark's source value is under verification (see methodology).")
+    split["day_type"] = split["weekend"].map({True: "Weekend", False: "Weekday"})
+    prices = split.pivot_table(index=["area", "day_type"], columns="window", values="price")
+    prices = prices.reset_index()
+    prices["discount"] = [
+        discount(r.get("solar", NAN), r.get("gas_peak", NAN)) for _, r in prices.iterrows()
+    ]
+    prices = prices.dropna(subset=["discount"])
+    if prices.empty:
+        st.info("No weekday and weekend discount for this selection.")
+    else:
+        it = prices[prices["area"] == "IT"].set_index("day_type")["discount"]
+        week_title = "Discount of solar hours on weekdays and weekends"
+        if {"Weekday", "Weekend"} <= set(it.index):
+            week_title = (
+                f"Italy: solar hours were {pct(it['Weekend'])} cheaper than gas-peak hours on "
+                f"weekends, {pct(it['Weekday'])} on weekdays"
+            )
+        prices["country"] = prices["area"].map(lambda a: theme.AREA_LABELS.get(a, a))
+        ordered = prices.sort_values(
+            "area", key=lambda s: s.map(lambda a: areas.index(a) if a in areas else len(areas))
+        )
+        fig = charts.bars(
+            ordered,
+            "country",
+            "discount",
+            "day_type",
+            week_title,
+            "Discount of solar hours against gas-peak hours (1 - solar / gas-peak price), "
+            "simple mean of hourly prices",
+            SOURCE,
+            "Discount",
+            colors={"Weekday": theme.BLUE, "Weekend": theme.ORANGE},
+        )
+        fig.update_yaxes(tickformat=".0%")
+        fig.update_traces(hovertemplate="%{y:.1%}")
+        table = ordered.rename(
+            columns={
+                "gas_peak": "gas_peak_price_eur_mwh",
+                "solar": "solar_price_eur_mwh",
+                "other": "other_price_eur_mwh",
+                "discount": "discount_share",
+            }
+        ).drop(columns=["country"])
+        charts.show_chart(fig, table, "gas_vs_solar_weekday_weekend")

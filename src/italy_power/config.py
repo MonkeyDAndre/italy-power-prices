@@ -7,6 +7,14 @@ from datetime import date
 
 START_DATE = date(2024, 1, 1)
 LOCAL_TZ = "Europe/Rome"
+# Local time of each area, so that hour windows and local days mean the same clock hours in every
+# country. Areas not listed use LOCAL_TZ (all the others are on Central European Time).
+AREA_TZ: dict[str, str] = {"GR": "Europe/Athens"}
+
+
+def area_tz(area: str) -> str:
+    return AREA_TZ.get(area, LOCAL_TZ)
+
 
 ITALIAN_ZONES: tuple[str, ...] = (
     "IT_NORD",
@@ -29,8 +37,8 @@ class EntsoeDataset:
 
 ENTSOE_DATASETS: tuple[EntsoeDataset, ...] = (
     EntsoeDataset("day_ahead_prices", ITALIAN_ZONES + NEIGHBOURS),
-    EntsoeDataset("load", (ITALY, *ITALIAN_ZONES, "ES")),
-    EntsoeDataset("generation", (ITALY, *ITALIAN_ZONES, "ES")),
+    EntsoeDataset("load", (ITALY, *ITALIAN_ZONES, *NEIGHBOURS)),
+    EntsoeDataset("generation", (ITALY, *ITALIAN_ZONES, *NEIGHBOURS)),
 )
 
 # ENTSO-E allows 400 requests/min per token. Download threads and a rate guard that keeps the
@@ -61,8 +69,9 @@ EEX_NGP_TTF_URL = "https://gasandregistry.eex.com/Gas/NGP/TTF_NGP_60_Days.csv"
 
 # Validation thresholds (plausibility bounds, not market rules).
 PRICE_RANGE = (-500.0, 5000.0)  # EUR/MWh
-LOAD_RANGE_MW = (0.0, 80_000.0)
-GENERATION_RANGE_MW = (0.0, 80_000.0)
+# France's winter load can exceed 90 GW; the bound leaves room above the largest area.
+LOAD_RANGE_MW = (0.0, 120_000.0)
+GENERATION_RANGE_MW = (0.0, 120_000.0)
 MISSING_FAIL_SHARE = 0.01  # more than 1 % of expected intervals missing -> fail
 ZONAL_LOAD_TOLERANCE = 0.03  # median relative gap between sum of zones and Italy
 GAS_CROSS_CHECK_TOLERANCE = 0.10  # relative gap between monthly averages of two gas sources

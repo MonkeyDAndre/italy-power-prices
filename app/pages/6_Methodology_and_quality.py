@@ -1,4 +1,4 @@
-"""Methodology and quality: documentation, data-quality checks, Ember replication, sources."""
+"""Methodology and quality: documentation, data-quality checks, sources."""
 
 from __future__ import annotations
 
@@ -17,10 +17,8 @@ from italy_power import paths
 st.set_page_config(page_title="Methodology and quality", layout="wide")
 
 STATUS_COLOURS = {
-    "match": "#d6f0dc",
     "pass": "#d6f0dc",
     "warn": "#fdecc8",
-    "deviation": "#fbd9d9",
     "fail": "#fbd9d9",
 }
 LOCAL = r"(?!https?://|#|mailto:)[^)]*"
@@ -95,39 +93,16 @@ def quality_tab() -> None:
     )
 
 
-def replication_tab() -> None:
-    rows = data.load_replication()
-    if not rows:
-        st.info("Replication report not available. Run `italy-power replicate`.")
-        return
-    table = pd.DataFrame(rows)
-    st.caption(
-        "Status is shown as text and colour. A deviation does not fail the build; "
-        "it is explained in the Methodology tab."
-    )
-    st.dataframe(
-        table.style.map(colour_status, subset=["status"]), hide_index=True, width="stretch"
-    )
-    for row in rows:
-        if row.get("status") == "deviation":
-            note = row.get("note") or "no note recorded"
-            st.warning(
-                f"{row['id']}: known deviation, its benchmark is under verification "
-                f"(our value {row.get('our_value')} vs {row.get('ember_value')} "
-                f"{row.get('unit', '')}). "
-                f"Note: {note}"
-            )
-
-
 st.title("Methodology and quality")
-tab_method, tab_quality, tab_replication, tab_sources = st.tabs(
-    ["Methodology", "Data quality", "Replication", "Sources & licences"]
+st.caption(
+    "Personal project, not affiliated with or endorsed by any employer. Uses only public data."
+)
+tab_method, tab_quality, tab_sources = st.tabs(
+    ["Methodology", "Data quality", "Sources & licences"]
 )
 with tab_method:
     render_doc("docs/methodology.md")
 with tab_quality:
     quality_tab()
-with tab_replication:
-    replication_tab()
 with tab_sources:
     render_doc("docs/data-sources.md")

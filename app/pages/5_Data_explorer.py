@@ -19,6 +19,125 @@ SOURCE = "Source: ENTSO-E Transparency Platform, EEX, World Bank; author's calcu
 DISPLAY_ROWS = 5_000
 DEFAULT_EXPORT_ROWS = 500_000
 TIME_COLUMNS = ("timestamp", "local_date", "date", "month")
+DICTIONARY = Path(__file__).resolve().parents[2] / "docs" / "data-dictionary.md"
+# Plain-language guide to the metric tables: name, what one row is, what it holds, where it is used.
+TABLE_GUIDE: dict[str, tuple[str, str, str, str]] = {
+    "prices_hourly": (
+        "Hourly prices",
+        "one hour of one area",
+        "Day-ahead price and electricity demand (load)",
+        "Home, Gas vs solar hours",
+    ),
+    "prices_15min": (
+        "15-minute prices",
+        "one quarter-hour of one Italian area",
+        "Day-ahead price at its native 15-minute resolution, from October 2025",
+        "Gas influence (15-minute view)",
+    ),
+    "mix_hourly": (
+        "Hourly generation mix",
+        "one hour of one area",
+        "Demand and generation by source (solar, wind, gas, fossil, batteries), in MW and as "
+        "shares of total generation",
+        "Gas vs solar hours, Evening peak",
+    ),
+    "gas_cost_daily": (
+        "Daily gas power cost",
+        "one day",
+        "Cost of producing one MWh with a typical gas plant (gas, CO₂ and operating costs)",
+        "Gas influence",
+    ),
+    "gas_cost_monthly": (
+        "Monthly gas power cost",
+        "one month",
+        "Monthly mean of the daily gas power cost",
+        "Gas influence",
+    ),
+    "gas_gap_monthly": (
+        "Distance to the gas power cost",
+        "one month of one area",
+        "How far hourly prices sat above or below the gas power cost (10th to 90th percentile)",
+        "Gas influence",
+    ),
+    "gas_influence_hourly": (
+        "Gas-influenced hours",
+        "one hour of one area",
+        "Price, gas power cost of the day and whether the price reached it (gas-influenced)",
+        "Gas influence, Home",
+    ),
+    "gas_influence_15min": (
+        "Gas-influenced quarter-hours",
+        "one quarter-hour of one Italian area",
+        "As gas-influenced hours, on 15-minute prices from October 2025",
+        "Gas influence (15-minute view)",
+    ),
+    "gas_influence_sensitivity": (
+        "Gas influence: sensitivity",
+        "one month of one area and one assumption",
+        "Share of gas-influenced hours with plant efficiency at 45%, 50% and 55%",
+        "Gas influence (assumptions and sensitivity)",
+    ),
+    "daily_spread": (
+        "Daily spread and battery value",
+        "one day of one area",
+        "Gap between the dearest and cheapest hours, and the most a 2- or 4-hour battery could "
+        "earn that day",
+        "Daily spread, Home",
+    ),
+    "evening_peak_daily": (
+        "Evening peak",
+        "one day of one area",
+        "Demand, fossil and battery output in the 19:00-20:00 hour",
+        "Evening peak, Home",
+    ),
+    "evening_ramp_daily": (
+        "Evening ramp",
+        "one day of one area",
+        "How fast demand net of solar and wind rises from midday to the evening",
+        "Evening peak",
+    ),
+    "hour_windows_monthly": (
+        "Prices by hour window",
+        "one month of one area and one window",
+        "Average price in solar hours, gas-peak hours and other hours, and hours at zero or "
+        "negative prices",
+        "Gas vs solar hours",
+    ),
+    "mix_classes_monthly": (
+        "Prices by generation mix",
+        "one month of one area and one mix class",
+        "Average price in solar-rich and in gas-dependent hours",
+        "Gas vs solar hours",
+    ),
+    "gas_influence_wind_solar": (
+        "Gas influence by wind and solar",
+        "one year of one area and one wind+solar band",
+        "Share of gas-influenced hours by how much of generation came from wind and solar",
+        "Gas influence",
+    ),
+    "daily_profile_seasonal": (
+        "Average day by season",
+        "one hour of the day of one area, year and season",
+        "Average demand and generation by source, hour by hour",
+        "Evening peak",
+    ),
+}
+
+
+def table_name(table: str) -> str:
+    return TABLE_GUIDE[table][0] if table in TABLE_GUIDE else table
+
+
+def column_guide(table: str) -> str:
+    """The table's section of the data dictionary (column, type, unit, meaning)."""
+    if not DICTIONARY.exists():
+        return ""
+    text = DICTIONARY.read_text(encoding="utf-8")
+    for section in text.split("\n### ")[1:]:
+        heading, _, body = section.partition("\n")
+        if f"`{table}`" in heading:
+            return body.split("\n## ")[0].strip()
+    return ""
 
 
 def export_rows(raw: str | None) -> int:
@@ -64,7 +183,30 @@ if not tables:
     st.info("No metric tables available.")
     st.stop()
 
-table = st.sidebar.selectbox("Metric table", tables)
+st.subheader("Guide to the tables")
+st.dataframe(
+    pd.DataFrame(
+        [
+            {
+                "Table": table_name(t),
+                "What it contains": TABLE_GUIDE[t][2] if t in TABLE_GUIDE else "",
+                "One row is": TABLE_GUIDE[t][1] if t in TABLE_GUIDE else "",
+                "Used in": TABLE_GUIDE[t][3] if t in TABLE_GUIDE else "",
+                "File name": t,
+            }
+            for t in tables
+        ]
+    ),
+    hide_index=True,
+    width="stretch",
+)
+st.caption(
+    "Choose a table in the sidebar. Area codes: IT is Italy (national price), IT_NORD, "
+    "IT_CNOR, IT_CSUD, IT_SUD, IT_CALA, IT_SICI and IT_SARD are the Italian bidding zones; "
+    "the others are countries (DE_LU: Germany and Luxembourg, one market)."
+)
+
+table = st.sidebar.selectbox("Metric table", tables, format_func=table_name)
 if table not in tables:  # SQL is only ever built from a known table name
     st.stop()
 schema = data.query(f"DESCRIBE {quote(table)}")
@@ -109,11 +251,16 @@ clause = (" WHERE " + " AND ".join(where)) if where else ""
 total = int(data.query(f"SELECT count(*) AS n FROM {quote(table)}{clause}", params)["n"].iloc[0])
 shown = data.query(f"SELECT * FROM {quote(table)}{clause}{order_by} LIMIT {DISPLAY_ROWS}", params)
 
-st.header(f"{table}: {total:,} rows match your filters")
-st.caption(
-    f"Showing the first {min(total, DISPLAY_ROWS):,} rows. Timestamps in the table are UTC. "
-    "Column definitions: see the data dictionary in the repository (docs/data-dictionary.md)."
-)
+st.header(f"{table_name(table)}: {total:,} rows match your filters")
+if table in TABLE_GUIDE:
+    st.markdown(
+        f"{TABLE_GUIDE[table][2]}. One row is {TABLE_GUIDE[table][1]}. File name: `{table}`."
+    )
+guide_text = column_guide(table)
+if guide_text:
+    with st.expander("What the columns mean"):
+        st.markdown(guide_text)
+st.caption(f"Showing the first {min(total, DISPLAY_ROWS):,} rows. Timestamps in the table are UTC.")
 if shown.empty:
     st.info("No rows for this selection.")
     st.stop()

@@ -51,6 +51,7 @@ def test_home_renders(metrics_fixture) -> None:
     at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
     assert not at.exception
     assert len(at.metric) == 4
+    assert not any("not affiliated" in c.value for c in at.caption)
 
 
 def _year_tables(battery: float | None) -> None:
@@ -118,24 +119,24 @@ def _captions(at: AppTest) -> str:
     return " | ".join(c.value for c in at.caption)
 
 
-def test_home_full_year_tiles_and_ytd_caption(metrics_fixture) -> None:
+def test_home_ytd_tiles_and_full_year_caption(metrics_fixture) -> None:
     _year_tables(battery=20.0)
     at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
     assert not at.exception
     assert len(at.metric) == 4
     labels = [m.label for m in at.metric]
-    assert all("2025" in label and "to date" not in label for label in labels)
+    assert all("2026 to date" in label for label in labels)
     values = [m.value for m in at.metric]
-    assert values[1] == "100%"
-    assert "50" in values[2]
+    assert "€300/MWh" in values[0]
+    assert values[1] == "0%"
+    assert "70" in values[2]
     assert values[3] == "2.0%"
-    # load weights are equal, so weighted == simple: (364 * 100 + 400) / 365
     caps = _captions(at)
-    assert "Simple (unweighted) mean of the Italian price 2025: €101/MWh" in caps
-    assert "€101/MWh" in values[0]
-    assert "Year to date 2026: price €300/MWh" in caps
-    assert "gas-influenced 0%" in caps
-    assert "spread €70/MWh" in caps
+    assert "Simple (unweighted) mean of the Italian price 2026 to date: €300/MWh" in caps
+    # load weights are equal, so weighted == simple: (364 * 100 + 400) / 365
+    assert "Full year 2025: price €101/MWh" in caps
+    assert "gas-influenced 100%" in caps
+    assert "spread €50/MWh" in caps
     assert "batteries 2.0%" in caps
 
 
@@ -215,9 +216,11 @@ def test_gas_influence_page_renders_headline(metrics_fixture) -> None:
     at = AppTest.from_file(str(APP / "pages" / "1_Gas_influence.py"), default_timeout=60).run()
     assert not at.exception
     # IT: price 100 + hour of day vs gas cost 110 -> hours 10..23 influenced (14 of 24)
-    headers = [h.value for h in at.header]
+    assert "How often gas set the price in 2026 to date" in [h.value for h in at.header]
+    # headline chart (after the gas power cost chart): Italy and Spain selected by default
     assert (
-        "Gas sets the bar in Italy in 58% of hours in 2026 to date, against 0% in Spain" in headers
+        _title(at.get("plotly_chart")[1])
+        == "Gas set the price in Italy in 58% of hours in 2026 to date, against 0% in Spain"
     )
     assert len(at.get("plotly_chart")) >= 4
 
@@ -313,13 +316,11 @@ def test_gas_vs_solar_page_renders_computed_headline(metrics_fixture) -> None:
     storage.write_parquet(pd.concat([prices, spain]), folder / "prices_hourly.parquet")
     at = _solar_page().run()
     assert not at.exception
-    headers = [h.value for h in at.header]
     # load-weighted: Italy 1 - 85/125 = 32%, Spain 1 - 80/100 = 20%; simple means 40% and 20%
-    assert (
-        "In 2026 to date, solar hours were 32% cheaper than gas-peak hours in Italy, "
-        "against 20% in Spain" in headers
+    assert _title(at.get("plotly_chart")[0]) == (
+        "In 2026 to date, the solar-hour discount was 32% in Italy, against 20% in Spain"
     )
-    assert "simple mean: Italy 40%, Spain 20%" in _captions(at)
+    assert "simple mean of hourly prices: Italy 40%, Spain 20%" in _captions(at)
     assert len(at.get("plotly_chart")) >= 3
 
 
@@ -344,7 +345,7 @@ def test_gas_vs_solar_page_nan_prices_show_na(metrics_fixture) -> None:
     storage.write_parquet(prices, folder / "prices_hourly.parquet")
     at = _solar_page().run()
     assert not at.exception
-    assert any("n/a cheaper" in h.value for h in at.header)
+    assert any("Select at least one country with data" in i.value for i in at.info)
 
 
 def _load_weighted_prices() -> None:
@@ -378,22 +379,24 @@ def test_gas_vs_solar_load_weighted_values_zero_and_weekend(metrics_fixture) -> 
     at = _solar_page().run()
     assert not at.exception
     # headline is load-weighted, 1 - 85/125 = 32%; the simple-mean caption stays 40%
-    assert any("solar hours were 32% cheaper" in h.value for h in at.header)
-    assert "simple mean: Italy 40%" in _captions(at)
+    assert "discount was 32% in Italy" in _title(at.get("plotly_chart")[0])
+    assert "simple mean of hourly prices: Italy 40%" in _captions(at)
     window_table = _table_with(at, "Italy load-weighted")
     assert window_table.loc["Solar hours", "Italy load-weighted"] == "€85.0/MWh"
     assert window_table.loc["Solar hours", "Italy simple mean"] == "€70.0/MWh"
     assert window_table.loc["Gas-peak hours", "Italy load-weighted"] == "€125.0/MWh"
     assert window_table.loc["Gas-peak hours", "Italy simple mean"] == "€150.0/MWh"
     # zero/negative: IT_SUD has 5 solar-hour intervals in 2026 in the synthetic table
-    zero_chart = at.get("plotly_chart")[-1].proto.spec
-    assert "at or below zero" in zero_chart.lower()
+    specs = [c.proto.spec for c in at.get("plotly_chart")]
+    zero_chart = next(s for s in specs if "at or below zero" in s.lower())
     assert "AAAAAAAAFEA=" in zero_chart  # float64 5.0, one bar for IT_SUD 2026
     # weekday/weekend: Italy solar hours 107..115 weekday (mean 111), weekend +10
-    split = at.dataframe[len(at.dataframe) - 1].value
-    row = split.loc[("Italy", "Solar hours")]
-    assert row["Weekday"] == "€111.0/MWh"
-    assert row["Weekend"] == "€121.0/MWh"
+    split = _table_with(at, "solar_price_eur_mwh").set_index(["area", "day_type"])
+    assert split.loc[("IT", "Weekday"), "solar_price_eur_mwh"] == pytest.approx(111.0)
+    assert split.loc[("IT", "Weekend"), "solar_price_eur_mwh"] == pytest.approx(121.0)
+    week = json.loads(specs[-1])
+    assert _title(at.get("plotly_chart")[-1]).startswith("Italy: solar hours were")
+    assert [t["name"] for t in week["data"]] == ["Weekday", "Weekend"]
 
 
 def _evening_tables(battery_in_march: bool = True) -> None:
@@ -510,7 +513,7 @@ def test_evening_peak_empty_table_shows_info(metrics_fixture) -> None:
 
 
 def _spread_tables() -> None:
-    """Italy 2025 mean 30, 2026 mean 40 (Jan outlier outside the Mar 2-5 window); Sicily 110."""
+    """Italy 2025 mean 30, 2026 mean 40 (Jan outlier outside the Mar 2-5 window); Spain 110."""
     folder = paths.processed_dir() / "metrics"
     hourly = pd.read_parquet(folder / "gas_influence_hourly.parquet")
     extra = [hourly.assign(local_date=hourly["local_date"] + pd.DateOffset(days=d)) for d in (1, 2)]
@@ -550,8 +553,8 @@ def _spread_tables() -> None:
             pd.DatetimeIndex(["2025-12-01", "2025-12-02"]),
             ([20.0, 40.0], [1.0] * 2, [1.0] * 2, [0.1, 0.1]),
         ),
-        frame("IT_SICI", march, ([100.0, 120.0, 100.0, 120.0], [1.0] * 4, [1.0] * 4, [0.3] * 4)),
-        frame("IT_NORD", march, ([10.0] * 4, [1.0] * 4, [1.0] * 4, [0.2] * 4)),
+        frame("ES", march, ([100.0, 120.0, 100.0, 120.0], [1.0] * 4, [1.0] * 4, [0.3] * 4)),
+        frame("FR", march, ([10.0] * 4, [1.0] * 4, [1.0] * 4, [0.2] * 4)),
     ]
     storage.write_parquet(pd.concat(rows, ignore_index=True), folder / "daily_spread.parquet")
 
@@ -564,9 +567,11 @@ def test_daily_spread_headline_and_chart_values(metrics_fixture) -> None:
     _spread_tables()
     at = _spread_page().run()
     assert not at.exception
-    assert "Italy's daily price spread rose to €40/MWh in 2026; Sicily reached €110" in [
-        h.value for h in at.header
-    ]
+    head = (
+        "Italy's daily price spread rose to €40/MWh in 2026; "
+        "highest among neighbours: Spain at €110"
+    )
+    assert head in [h.value for h in at.header]
     charts_ = at.get("plotly_chart")
     assert len(charts_) == 5  # monthly line, box, scatter, 2 h bars, 4 h bars
     values = [
@@ -580,13 +585,15 @@ def test_daily_spread_headline_and_chart_values(metrics_fixture) -> None:
     assert values[2][1][0] == "Least-squares line"
     assert values[3][0] == ("Italy", [pytest.approx(35.0)])  # positive 2 h days only
     assert values[4][0] == ("Italy", [pytest.approx(55.0)])
-    profitable = _table_with(at, "Profitable days, 2 h")
+    profitable = _table_with(at, "Days with positive value, 2 h")
     italy = profitable[profitable["Area"] == "Italy"].iloc[0]
-    assert (italy["Days"], italy["Profitable days, 2 h"]) == (4, 3)
+    assert (italy["Days with prices"], italy["Days with positive value, 2 h"]) == (4, 3)
     assert italy["Year"] == "2026 (partial)"
     assert "2 h vs threshold" not in profitable.columns
     assert not any("MACSE" in c.value for c in at.caption)
-    assert any("85 % round-trip efficiency" in c.value for c in at.caption)
+    text = " ".join(m.value for m in at.markdown)
+    assert "85% comes back out" in text
+    assert "upper bound" in text
 
 
 def test_daily_spread_scatter_needs_enough_days(metrics_fixture) -> None:
@@ -639,154 +646,32 @@ def test_daily_spread_profitable_days_per_full_year(metrics_fixture) -> None:
     )
     at = _spread_page().run()
     assert not at.exception
-    table = _table_with(at, "Profitable days, 2 h")
+    table = _table_with(at, "Days with positive value, 2 h")
     row = table[(table["Area"] == "Italy") & table["Year"].str.startswith("2025")].iloc[0]
     assert row["Year"] == "2025"  # full year inside the period
-    assert (row["Profitable days, 2 h"], row["Profitable days, 4 h"]) == (210, 150)
-
-
-def _europe_tables(with_spain: bool = True) -> None:
-    """Two hours of December 2025 and one of January 2026; IT and ES with load, FR without."""
-    folder = paths.processed_dir() / "metrics"
-    ts = pd.to_datetime(["2025-12-30 12:00", "2025-12-31 12:00", "2026-01-02 12:00"], utc=True)
-    spec = {
-        "IT": ([100.0, 200.0, 300.0], [1000.0, 3000.0, 1000.0]),
-        "ES": ([50.0, 100.0, 60.0], [1000.0, 1000.0, 1000.0]),
-        "FR": ([80.0, 100.0, 90.0], [None, None, None]),
-    }
-    if not with_spain:
-        del spec["ES"]
-    frames = [
-        pd.DataFrame(
-            {"area": a, "timestamp": ts, "price_eur_mwh": p, "load_mw": np.array(load, dtype=float)}
-        )
-        for a, (p, load) in spec.items()
-    ]
-    storage.write_parquet(pd.concat(frames, ignore_index=True), folder / "prices_hourly.parquet")
-    shares = {"IT": [True, False, True], "ES": [False, False, False], "FR": [True, True, True]}
-    gas = pd.concat(
-        [
-            pd.DataFrame(
-                {
-                    "area": a,
-                    "timestamp": ts,
-                    "local_date": pd.to_datetime(["2025-12-30", "2025-12-31", "2026-01-02"]),
-                    "influenced": flags,
-                }
-            )
-            for a, flags in shares.items()
-        ],
-        ignore_index=True,
+    assert (row["Days with positive value, 2 h"], row["Days with positive value, 4 h"]) == (
+        210,
+        150,
     )
-    storage.write_parquet(gas, folder / "gas_influence_hourly.parquet")
-
-
-def _europe_page() -> AppTest:
-    return AppTest.from_file(str(APP / "pages" / "5_Europe.py"), default_timeout=60)
-
-
-def test_europe_headline_tables_and_chart_values(metrics_fixture) -> None:
-    _europe_tables()
-    at = _europe_page().run()
-    assert not at.exception
-    # IT load-weighted (100*1000 + 200*3000) / 4000 = 175; ES 75 -> +133%; simple 150 vs 75 -> +100%
-    assert "Italy paid 133% more than Spain in 2025" in [h.value for h in at.header]
-    assert any("On simple means the difference is +100%" in c.value for c in at.caption)
-    table = at.dataframe[0].value
-    italy = table[table["Country"] == "Italy"].iloc[0]
-    assert (italy["Load-weighted (EUR/MWh)"], italy["Simple mean (EUR/MWh)"]) == (
-        "€175.0",
-        "€150.0",
-    )
-    assert italy["Headline basis"] == "load-weighted"
-    france = table[table["Country"] == "France"].iloc[0]
-    assert france["Load-weighted (EUR/MWh)"] == "n/a"
-    assert france["Simple mean (EUR/MWh)"] == "€90.0"
-    assert france["Headline basis"] == "simple mean"
-    charts_ = at.get("plotly_chart")
-    assert len(charts_) == 2
-    line = {str(t["name"]): _decode(t["y"]) for t in json.loads(charts_[0].proto.spec)["data"]}
-    assert line["Italy"] == [pytest.approx(175.0), pytest.approx(300.0)]
-    assert line["Spain"] == [pytest.approx(75.0), pytest.approx(60.0)]
-    assert line["France"] == [pytest.approx(90.0), pytest.approx(90.0)]
-    spec = json.loads(charts_[1].proto.spec)
-    bars = {str(t["name"]): _decode(t["y"]) for t in spec["data"]}
-    # 2025 is the latest full year: IT 1 of 2 hours influenced, ES 0, FR 2 of 2
-    assert bars == {"France": [100.0], "Italy": [50.0], "Spain": [0.0]}
-    assert "2025" in spec["layout"]["title"]["text"]
-
-
-def _march_benchmark(replication: list[dict] | None) -> AppTest:
-    """IT March 2026: price 100 (load 3000) for day 1 and 200 (load 1000) for day 2."""
-    folder = paths.processed_dir() / "metrics"
-    hourly = pd.read_parquet(folder / "prices_hourly.parquet")
-    it = hourly["area"] == "IT"
-    first = hourly["timestamp"] < hourly[it]["timestamp"].iloc[24]
-    hourly.loc[it & first, ["price_eur_mwh", "load_mw"]] = [100.0, 3000.0]
-    hourly.loc[it & ~first, ["price_eur_mwh", "load_mw"]] = [200.0, 1000.0]
-    storage.write_parquet(hourly, folder / "prices_hourly.parquet")
-    if replication is not None:
-        (paths.reports_dir() / "replication.json").write_text(json.dumps({"results": replication}))
-    return _europe_page().run()
-
-
-def test_europe_benchmark_caption_computed_from_data(metrics_fixture) -> None:
-    paths.reports_dir().mkdir(parents=True, exist_ok=True)
-    rep = [
-        {
-            "id": "R7", "description": "d", "ember_value": 143, "our_value": 125.0,
-            "difference": -18.0, "unit": "EUR/MWh", "status": "deviation", "note": "",
-            "source": "s", "tolerance": 3,
-        }
-    ]  # fmt: skip
-    at = _march_benchmark(rep)
-    assert not at.exception
-    text = " ".join(c.value for c in at.caption)
-    assert "simple mean 150.0 against Ember's 143 (load-weighted 125.0)" in text
-
-
-def test_europe_benchmark_caption_neutral_without_replication(metrics_fixture) -> None:
-    at = _march_benchmark(None)
-    assert not at.exception
-    text = " ".join(c.value for c in at.caption)
-    assert "against Ember's" not in text
-    assert "143" not in text
-
-
-def test_europe_without_spain_uses_neutral_headline(metrics_fixture) -> None:
-    _europe_tables(with_spain=False)
-    at = _europe_page().run()
-    assert not at.exception
-    assert "Italy's average day-ahead price was €175/MWh in 2025" in [h.value for h in at.header]
-
-
-def test_europe_empty_table_shows_info(metrics_fixture) -> None:
-    _europe_tables()
-    folder = paths.processed_dir() / "metrics"
-    prices = pd.read_parquet(folder / "prices_hourly.parquet")
-    storage.write_parquet(prices.iloc[:0], folder / "prices_hourly.parquet")
-    at = _europe_page().run()
-    assert not at.exception
-    assert any("No Italian price data" in i.value for i in at.info)
 
 
 def _explorer_page() -> AppTest:
-    return AppTest.from_file(str(APP / "pages" / "6_Data_explorer.py"), default_timeout=60)
+    return AppTest.from_file(str(APP / "pages" / "5_Data_explorer.py"), default_timeout=60)
 
 
 def test_explorer_filters_reduce_rows(metrics_fixture) -> None:
     at = _explorer_page().run()
     assert not at.exception
-    assert at.sidebar.selectbox[0].options == ["prices_hourly", "gas_influence_hourly"]
+    assert at.sidebar.selectbox[0].options == ["Hourly prices", "Gas-influenced hours"]
     # default: first area only (IT), whole period: 48 hourly rows
-    assert at.dataframe[0].value["area"].unique().tolist() == ["IT"]
-    assert len(at.dataframe[0].value) == 48
-    assert "prices_hourly: 48 rows match your filters" in [h.value for h in at.header]
+    assert at.dataframe[1].value["area"].unique().tolist() == ["IT"]
+    assert len(at.dataframe[1].value) == 48
+    assert "Hourly prices: 48 rows match your filters" in [h.value for h in at.header]
     at.sidebar.multiselect[0].set_value(["IT", "ES"]).run()
-    assert len(at.dataframe[0].value) == 96
+    assert len(at.dataframe[1].value) == 96
     at.sidebar.date_input[0].set_value((date(2026, 3, 2), date(2026, 3, 2))).run()
     assert not at.exception
-    frame = at.dataframe[0].value
+    frame = at.dataframe[1].value
     assert len(frame) == 48  # one local day x two areas
     assert set(frame["area"]) == {"IT", "ES"}
     assert any("contains all 48 filtered rows" in c.value for c in at.caption)
@@ -807,8 +692,8 @@ def test_explorer_other_table_without_area_filter_columns(metrics_fixture) -> No
     at = _explorer_page().run()
     at.sidebar.selectbox[0].set_value("gas_influence_hourly").run()
     assert not at.exception
-    assert len(at.dataframe[0].value) == 48
-    assert {"srmc_eur_mwh", "gap_eur_mwh"} <= set(at.dataframe[0].value.columns)
+    assert len(at.dataframe[1].value) == 48
+    assert {"srmc_eur_mwh", "gap_eur_mwh"} <= set(at.dataframe[1].value.columns)
 
 
 def test_explorer_all_null_y_shows_info_not_error(metrics_fixture) -> None:
@@ -842,26 +727,19 @@ def _reports(tmp_reports: Path) -> None:
     (tmp_reports / "quality.json").write_text(
         json.dumps({"summary": {"pass": 1, "warn": 2, "fail": 1}, "results": results})
     )
-    rep = [
-        {"id": "R1", "description": "a", "ember_value": 1, "unit": "x", "tolerance": 1,
-         "source": "s", "note": "", "our_value": 1.1, "difference": 0.1, "status": "match"},
-        {"id": "R3", "description": "b", "ember_value": 14, "unit": "x", "tolerance": 3,
-         "source": "s", "note": "benchmark note", "our_value": 85.0, "difference": 71.0,
-         "status": "deviation"},
-    ]  # fmt: skip
-    (tmp_reports / "replication.json").write_text(json.dumps({"results": rep}))
 
 
 def _method_page() -> AppTest:
     return AppTest.from_file(
-        str(APP / "pages" / "7_Methodology_and_quality.py"), default_timeout=60
+        str(APP / "pages" / "6_Methodology_and_quality.py"), default_timeout=60
     )
 
 
-def test_methodology_quality_tiles_filter_and_replication(metrics_fixture) -> None:
+def test_methodology_quality_tiles_and_filter(metrics_fixture) -> None:
     _reports(paths.reports_dir())
     at = _method_page().run()
     assert not at.exception
+    assert any("not affiliated with or endorsed by any employer" in c.value for c in at.caption)
     assert [(m.label, m.value) for m in at.metric] == [
         ("Checks: pass", "1"),
         ("Checks: warn", "2"),
@@ -872,9 +750,7 @@ def test_methodology_quality_tiles_filter_and_replication(metrics_fixture) -> No
     at.multiselect(key="quality_status").set_value(["warn"]).run()
     assert not at.exception
     assert len(at.dataframe[0].value) == 2
-    repl = at.dataframe[1].value
-    assert list(repl["status"]) == ["match", "deviation"]
-    assert any("R3" in w.value and "benchmark note" in w.value for w in at.warning)
+    assert len(at.tabs) == 3  # no replication tab
 
 
 def test_methodology_quality_missing_reports_show_info(
@@ -885,7 +761,6 @@ def test_methodology_quality_missing_reports_show_info(
     assert not at.exception
     texts = " ".join(i.value for i in at.info)
     assert "Quality report not available" in texts
-    assert "Replication report not available" in texts
     assert "docs/methodology.md" in texts
 
 
@@ -948,13 +823,6 @@ def test_evening_charts_have_data_tables_and_csv(metrics_fixture) -> None:
     assert _buttons(at) == len(at.get("plotly_chart")) >= 3
 
 
-def test_europe_charts_have_data_tables_and_csv(metrics_fixture) -> None:
-    _europe_tables()
-    at = _europe_page().run()
-    assert not at.exception
-    assert _buttons(at) == len(at.get("plotly_chart")) == 2
-
-
 def test_gas_influence_charts_have_data_tables_and_csv(metrics_fixture) -> None:
     _gas_tables()
     at = _page().run()
@@ -975,8 +843,8 @@ def test_solar_window_title_flips_when_prices_are_reversed(metrics_fixture) -> N
     at = _solar_page().run()
     assert not at.exception
     titles_ = [_title(c) for c in at.get("plotly_chart")]
-    assert titles_[0] == "Italy: solar-hour prices were 32% below gas-peak prices"
-    assert titles_[2] == "Italy: solar-rich prices were 50% below gas-dependent prices"
+    assert titles_[1] == "Italy: solar-hour prices were 32% below gas-peak prices"
+    assert titles_[3] == "Italy: solar-rich prices were 50% below gas-dependent prices"
     folder = paths.processed_dir() / "metrics"
     prices = pd.read_parquet(folder / "prices_hourly.parquet")
     prices["price_eur_mwh"] = [200.0, 100.0, 100.0, 40.0, 200.0]  # solar 175, gas peak 55
@@ -988,8 +856,9 @@ def test_solar_window_title_flips_when_prices_are_reversed(metrics_fixture) -> N
     at = _solar_page().run()
     assert not at.exception
     flipped = [_title(c) for c in at.get("plotly_chart")]
-    assert flipped[0] == "Italy: solar-hour prices were 218% above gas-peak prices"
-    assert flipped[2] == "Italy: solar-rich prices were 100% above gas-dependent prices"
+    assert flipped[0].startswith("In 2026 to date, the solar-hour discount was -218% in Italy")
+    assert flipped[1] == "Italy: solar-hour prices were 218% above gas-peak prices"
+    assert flipped[3] == "Italy: solar-rich prices were 100% above gas-dependent prices"
 
 
 def test_home_title_flips_with_the_data(metrics_fixture) -> None:
@@ -1054,14 +923,14 @@ def test_evening_peak_multi_area_title_does_not_pick_an_area(metrics_fixture) ->
     folder = paths.processed_dir() / "metrics"
     daily = pd.read_parquet(folder / "evening_peak_daily.parquet")
     both = pd.concat(
-        [daily.assign(area="IT_NORD"), daily.assign(area="ES", battery_mw=300.0)],
+        [daily.assign(area="FR"), daily.assign(area="ES", battery_mw=300.0)],
         ignore_index=True,
     )
     storage.write_parquet(
         pd.concat([daily, both], ignore_index=True), folder / "evening_peak_daily.parquet"
     )
     at = _evening_page().run()
-    at.sidebar.multiselect[0].set_value(["IT_NORD", "ES"]).run()
+    at.sidebar.multiselect[0].set_value(["FR", "ES"]).run()
     assert not at.exception
     heads = [_title(c) for c in at.get("plotly_chart")[:2]]
     assert heads == [
@@ -1135,9 +1004,9 @@ def test_gas_influence_title_weights_months_by_intervals(metrics_fixture) -> Non
     at = _page().run()
     assert not at.exception
     # 24 influenced of 30 intervals = 80%; the unweighted mean of the two months would be 50%
-    assert _title(at.get("plotly_chart")[0]) == (
-        "Gas set the price in 80% of Italian hourly intervals in the selected period"
-    )
+    assert "Gas set the price in 80% of Italian hourly intervals in the selected period" in [
+        _title(c) for c in at.get("plotly_chart")
+    ]
 
 
 def test_explorer_local_date_filter_counts_23_hours_on_spring_dst_day(metrics_fixture) -> None:
@@ -1156,8 +1025,8 @@ def test_explorer_local_date_filter_counts_23_hours_on_spring_dst_day(metrics_fi
     at = _explorer_page().run()
     at.sidebar.date_input[0].set_value((date(2026, 3, 29), date(2026, 3, 29))).run()
     assert not at.exception
-    assert "prices_hourly: 23 rows match your filters" in [h.value for h in at.header]
-    local = at.dataframe[0].value["timestamp"].dt.tz_localize("UTC").dt.tz_convert("Europe/Rome")
+    assert "Hourly prices: 23 rows match your filters" in [h.value for h in at.header]
+    local = at.dataframe[1].value["timestamp"].dt.tz_localize("UTC").dt.tz_convert("Europe/Rome")
     assert len(set(local.dt.date)) == 1
     assert sorted(local.dt.hour) == [*range(0, 2), *range(3, 24)]
 
@@ -1189,3 +1058,51 @@ def test_home_titles_state_the_period_and_gas_tile_wording(metrics_fixture) -> N
     at = AppTest.from_file(str(APP / "Home.py"), default_timeout=60).run()
     assert "since Mar 2026" in _title(at.get("plotly_chart")[0])
     assert at.metric[1].label.startswith("Hours priced at or above gas power cost")
+
+
+def test_area_filter_offers_countries_only_all_selected(metrics_fixture) -> None:
+    _spread_tables()
+    at = _spread_page().run()
+    assert not at.exception
+    area_filter = at.sidebar.multiselect[0]
+    assert area_filter.options == ["Italy", "Spain", "France"]  # no bidding zones
+    assert area_filter.value == ["IT", "ES", "FR"]
+
+
+def test_gas_influence_explains_before_results_and_ends_with_sensitivity(metrics_fixture) -> None:
+    _gas_tables()
+    at = _page().run()
+    assert not at.exception
+    subheaders = [h.value for h in at.subheader]
+    assert subheaders[0] == "What “gas-influenced” means"
+    assert subheaders[-1] == "Assumptions and sensitivity"
+    titles_ = [_title(c) for c in at.get("plotly_chart")]
+    assert titles_[0] == "Gas power cost, daily and monthly mean"
+    text = " ".join(m.value for m in at.markdown)
+    assert "replicat" not in text.lower()
+    assert "differ from Ember" not in text
+
+
+def test_gas_vs_solar_window_bars_use_simple_mean_without_load(metrics_fixture) -> None:
+    _window_tables()
+    _load_weighted_prices()
+    folder = paths.processed_dir() / "metrics"
+    prices = pd.read_parquet(folder / "prices_hourly.parquet")
+    local = pd.to_datetime(["2026-03-02 10:00", "2026-03-02 11:00", "2026-03-02 19:00"])
+    france = pd.DataFrame(
+        {
+            "area": "FR",
+            "timestamp": local.tz_localize("Europe/Rome").tz_convert("UTC"),
+            "price_eur_mwh": [40.0, 60.0, 90.0],
+            "load_mw": float("nan"),
+        }
+    )
+    storage.write_parquet(
+        pd.concat([prices, france], ignore_index=True), folder / "prices_hourly.parquet"
+    )
+    at = _solar_page().run()
+    assert not at.exception
+    spec = json.loads(at.get("plotly_chart")[1].proto.spec)
+    bars = {t["name"]: _decode(t["y"]) for t in spec["data"]}
+    assert bars["France"] == [pytest.approx(90.0), pytest.approx(50.0)]  # gas peak, solar
+    assert "simple mean for France (no load data)" in spec["layout"]["title"]["text"]

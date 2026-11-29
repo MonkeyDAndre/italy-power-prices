@@ -97,3 +97,13 @@ def test_show_chart_renders_chart_expander_table_and_csv() -> None:
     buttons = at.get("download_button")
     assert len(buttons) == 1
     assert buttons[0].proto.label == "Download CSV"
+
+
+def test_legend_sits_right_of_plot_clear_of_title() -> None:
+    df = pd.DataFrame({"x": ["a", "b"] * 2, "y": [1.0, 2.0] * 2, "g": ["IT", "IT", "ES", "ES"]})
+    layout = charts.line(df, "x", "y", "g", "t", "s", "src", "Y").layout
+    assert layout.title.yref == "container"
+    assert layout.title.yanchor == "top"
+    assert layout.legend.orientation == "v"
+    assert layout.legend.x > 1
+    assert layout.margin.t == charts.TOP_MARGIN_PX

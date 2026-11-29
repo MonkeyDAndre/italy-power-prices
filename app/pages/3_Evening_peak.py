@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd
 import streamlit as st
-from components import benchmarks, charts, data, filters, theme, titles
+from components import charts, data, filters, theme, titles
 
 from italy_power import config
 
@@ -86,12 +86,21 @@ st.caption(
     "The battery share counts only days with battery data."
 )
 
-allowed = [a for a in [config.ITALY, *config.ITALIAN_ZONES, "ES"] if a in set(core["area"])]
-flt = filters.sidebar([config.ITALY], allow=allowed)
+allowed = data.countries("evening_peak_daily")
+flt = filters.sidebar(allow=allowed)
 areas, start, end = flt.areas, flt.start, flt.end
 
 # 2. Monthly shares: two charts, never a dual axis
 st.subheader("Monthly shares of evening-peak demand")
+st.markdown(
+    "The evening peak is the hour from 19:00 to 20:00 local time: solar output has gone and "
+    "demand is still high, so other sources must cover it. The two charts show, month by month, "
+    "the share of that hour's demand met by **batteries** discharging and by **fossil plants** "
+    "(gas, coal and oil). Each share is a ratio of sums: the output at 19-20h summed over the "
+    "days of the month, divided by the load summed over the same days, not an average of daily "
+    "shares. Battery output appears in ENTSO-E data only once storage is reported, so the "
+    "battery share is missing for earlier months and covers only days with battery data."
+)
 monthly = data.query(
     f"""
     SELECT area, month, {SHARES_SQL}
@@ -137,6 +146,12 @@ for column, name, text in (
 
 # 3. Duck curve
 st.subheader("Daily profile by hour")
+st.markdown(
+    "The average day of a season: load and the output of solar, wind, gas and batteries, hour "
+    "by hour. Solar fills the middle of the day and fades in the afternoon, while load stays "
+    "high into the evening: what solar leaves uncovered after sunset is met mostly by gas. "
+    "Choose the country, year and season below; this chart does not follow the period filter."
+)
 profile = pd.DataFrame()
 duck_area = config.ITALY
 profile_areas = distinct_areas("daily_profile_seasonal", allowed)
@@ -185,6 +200,14 @@ else:
 
 # 4. Evening ramp
 st.subheader("Evening ramp")
+st.markdown(
+    "How fast the rest of the system must ramp up as the sun sets. **Net load** is load minus "
+    "solar and wind output: the demand left for gas, hydro, imports and batteries. For each day "
+    "the ramp is the rise of net load from its lowest hour between 10:00 and 17:00 to its "
+    "highest hour between 16:00 and 23:00, divided by the hours between them; the chart shows "
+    "the monthly average, one line per year. A steeper ramp means flexible plants and storage "
+    "must ramp up faster. This chart does not follow the period filter."
+)
 ramp = pd.DataFrame()
 ramp_area = config.ITALY
 ramp_areas = distinct_areas("evening_ramp_daily", allowed)
@@ -226,18 +249,3 @@ else:
         ramp[["year", "month", "ramp_mw_per_hour"]],
         "evening_peak_ramp",
     )
-
-# 5. Explanation
-st.subheader("How to read this")
-st.markdown(
-    "Shares are shares of demand (load) at local hour 19 (19-20h), aggregated as a ratio of "
-    "sums over the period, not an average of daily shares. Battery data exists only once "
-    "ENTSO-E reports storage; the battery share is n/a where it is not reported, and its "
-    "denominator covers only days with battery data. The ramp is the rise of net load (load "
-    "minus solar and wind) from its minimum in hours 10-16 to its maximum in hours 16-22, "
-    "divided by the hours between them. The daily profile and the ramp do not follow the "
-    "period filter."
-)
-
-# 6. Benchmarks
-benchmarks.panel(["R4", "R5", "R6a", "R6b"])

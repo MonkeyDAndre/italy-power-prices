@@ -58,9 +58,22 @@ def to_hourly(df: pd.DataFrame, value_col: str, keys: list[str]) -> pd.DataFrame
     return hourly.groupby([*keys, "timestamp"], as_index=False)[value_col].mean()
 
 
+def local_wall_time(df: pd.DataFrame) -> pd.Series:
+    """Naive local time of each row, in its area's time zone (config.area_tz)."""
+    if "area" not in df.columns:
+        return df["timestamp"].dt.tz_convert(config.LOCAL_TZ).dt.tz_localize(None)
+    out = pd.Series(pd.NaT, index=df.index, dtype="datetime64[ns]")
+    zones = df["area"].map(config.area_tz)
+    for tz in zones.unique():
+        rows = zones == tz
+        out[rows] = df.loc[rows, "timestamp"].dt.tz_convert(tz).dt.tz_localize(None)
+    return out
+
+
 def add_local_time(df: pd.DataFrame) -> pd.DataFrame:
-    local = df["timestamp"].dt.tz_convert(config.LOCAL_TZ)
-    local_date = local.dt.tz_localize(None).dt.normalize()
+    """Local date, hour, month, weekend and season, each in the area's own local time."""
+    local = local_wall_time(df)
+    local_date = local.dt.normalize()
     return df.assign(
         local_date=local_date,
         local_hour=local.dt.hour,

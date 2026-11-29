@@ -4,8 +4,6 @@ Reproducible analysis of Italian electricity prices from public data, following 
 the methods of published energy think-tank analyses: a tested data pipeline, a set of metric
 tables and an explorable Streamlit dashboard.
 
-> Personal project, not affiliated with or endorsed by any employer. Uses only public data.
-
 ## What it shows
 
 Five findings, computed by the pipeline from the data up to **2026-11-27** (run of 2026-11-29;
@@ -15,22 +13,21 @@ run time; none is typed in by hand.
 1. **Gas sets the price most of the time in Italy, rarely in Spain.** In 2025 the Italian price
    was at or above the cost of gas generation in 79.5 % of hours, against 26.7 % in Spain
    (2026 to date: 77.9 % and 24.4 %).
-2. **Italian power is expensive.** The load-weighted day-ahead price averaged 119 EUR/MWh in
-   2025, 74 % above Spain's 68 EUR/MWh.
+2. **Italian power is expensive.** The load-weighted day-ahead price averaged €119/MWh in
+   2025, 74 % above Spain's €68/MWh.
 3. **Solar hours are cheaper than gas-peak hours, but by little.** In 2025 the load-weighted
-   Italian price in solar hours (7-15h) was 112.1 EUR/MWh, 12.8 EUR/MWh (10 %) below the
-   125.0 EUR/MWh of gas-peak hours (0-5h and 17-22h); on a simple mean the figures are 108.5
-   and 121.2 EUR/MWh.
+   Italian price in solar hours (7-15h) was €112.1/MWh, €12.8/MWh (10 %) below the
+   €125.0/MWh of gas-peak hours (0-5h and 17-22h); on a simple mean the figures are €108.5
+   and €121.2/MWh.
 4. **Fossil generation still meets half of the evening peak.** At 19-20h in 2025 fossil
    generation covered 47.4 % of demand and batteries 1.75 % (2.88 % in 2026 to date).
 5. **The daily spread is wide.** The gap between the seven most and least expensive hours of the
-   day averaged 47.7 EUR/MWh in 2025 and 68.3 EUR/MWh in 2026 to date; the upper bound for a 2 h
-   battery (one cycle a day, 85 % round trip) is 89 EUR per MW per day in 2025.
+   day averaged €47.7/MWh in 2025 and €68.3/MWh in 2026 to date; the upper bound for a 2 h
+   battery (one cycle a day, 85 % round trip) is €89 per MW per day in 2025.
 
-The replication report compares our results with eleven figures published by Ember: 10 match
-within the stated tolerance and 1 deviates (an Italian midday price whose source value is under
-verification). Definitions, limitations and the replication table are in
-[`docs/methodology.md`](docs/methodology.md).
+Definitions, assumptions and limitations are in [`docs/methodology.md`](docs/methodology.md). As a
+check, the pipeline's results are also compared with published figures
+([`docs/validation.md`](docs/validation.md)).
 
 Screenshots are not included yet.
 
@@ -127,12 +124,15 @@ so far are explained in `docs/data-sources.md` under "Known data issues".
 
 - Data sources, licences, access and known issues: [`docs/data-sources.md`](docs/data-sources.md)
 - Columns and units: [`docs/data-dictionary.md`](docs/data-dictionary.md)
-- Methodology, limitations and replication: [`docs/methodology.md`](docs/methodology.md)
+- Methodology and limitations: [`docs/methodology.md`](docs/methodology.md)
+- Validation against published figures: [`docs/validation.md`](docs/validation.md)
 - Key decisions: [`docs/adr/`](docs/adr/)
-- Use of AI assistants: [`docs/methodology.md`](docs/methodology.md#13-disclosure-of-ai-use)
+- Use of AI assistants: [`docs/methodology.md`](docs/methodology.md#11-disclosure-of-ai-use)
 
 Contains data from the ENTSO-E Transparency Platform. Raw data from restricted sources is never
 committed; only derived values are published.
+
+Personal project, not affiliated with or endorsed by any employer. Uses only public data.
 
 ## Development
 

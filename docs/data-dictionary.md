@@ -1,7 +1,7 @@
 # Data dictionary
 
-All timestamps are timezone-aware **UTC** instants. Local-time logic (Europe/Rome) is applied
-when querying; "date" columns are plain calendar dates. Processed tables are committed
+All timestamps are timezone-aware **UTC** instants. Local-time logic (each area's local time:
+Europe/Rome, Europe/Athens for GR) is applied when querying; "date" columns are plain calendar dates. Processed tables are committed
 (`data/processed/<table>/<year>.parquet`, one file per UTC year). Interim tables contain values
 from restricted sources and are **never committed** (`data/interim/`, git-ignored).
 
@@ -18,7 +18,7 @@ Areas use `entsoe-py` codes: Italian bidding zones `IT_NORD`, `IT_CNOR`, `IT_CSU
 | `area` | string | | Bidding zone or country (7 Italian zones + 7 neighbours). |
 | `timestamp` | datetime64, UTC | | Start of the delivery interval. |
 | `resolution_minutes` | int | minutes | Interval length of that area and local day: 60, or 15 from the switch to 15-minute market time units (2025-10-01). Mode of the spacing per area and local day; 60 if it cannot be inferred. |
-| `price_eur_mwh` | float | EUR/MWh | Day-ahead clearing price of the interval, as published by ENTSO-E. Negative values are valid. |
+| `price_eur_mwh` | float | €/MWh | Day-ahead clearing price of the interval, as published by ENTSO-E. Negative values are valid. |
 
 Partitions are by UTC year, so the first local hour of 2024 (23:00 UTC on 2023-12-31) sits in a
 tiny `2023.parquet` file.
@@ -53,7 +53,7 @@ A missing row means the type did not report in that interval; do not read it as 
 Built by `italy-power metrics` from the processed and interim tables, one file each in
 `data/processed/metrics/<table>.parquet`. Definitions and formulas are in
 [`methodology.md`](methodology.md). Common derived columns: `local_date` (calendar day in
-Europe/Rome), `local_hour` (0–23, hour-beginning, Europe/Rome), `month` (first day of the local
+the area's local time), `local_hour` (0–23, hour-beginning, area's local time), `month` (first day of the local
 month), `weekend` (Saturday or Sunday), `season` (`winter` Dec–Feb, `spring`, `summer`,
 `autumn`). No table contains raw EEX gas or carbon prices. Derived daily gas power cost and per-interval
 gap are published with EEX's agreement (`gas_cost_daily`, and `srmc_eur_mwh` / `gap_eur_mwh` in
@@ -65,8 +65,8 @@ the flag tables); see data-sources.md, "EEX agreement on derived values".
 |---|---|---|---|
 | `area` | string | | 7 Italian zones, `IT` (load-weighted national price) and 7 neighbours. |
 | `timestamp` | datetime64, UTC | | Start of the hour. |
-| `price_eur_mwh` | float | EUR/MWh | Day-ahead price; mean of the quarter-hours from the 15-minute switch. |
-| `load_mw` | float | MW | Hourly mean load; empty for areas without load data (FR, DE_LU, AT, CH, SI, GR). |
+| `price_eur_mwh` | float | €/MWh | Day-ahead price; mean of the quarter-hours from the 15-minute switch. |
+| `load_mw` | float | MW | Hourly mean load; empty where ENTSO-E has no load for the hour. |
 
 ### `prices_15min` — 15-minute prices, Italian areas
 
@@ -77,7 +77,7 @@ Same columns as `prices_hourly`, native 15-minute intervals from 2025-10-01, Ita
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `area` | string | | `IT`, the seven Italian zones, `ES`. |
+| `area` | string | | `IT`, the seven Italian zones and the seven neighbours. |
 | `timestamp` | datetime64, UTC | | Start of the hour. |
 | `load_mw` | float | MW | Actual total load. |
 | `total_generation_mw` | float | MW | Sum of all generation types except storage (pumped storage, batteries). |
@@ -91,7 +91,7 @@ Same columns as `prices_hourly`, native 15-minute intervals from 2025-10-01, Ita
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
 | `month` | datetime64 | | First day of the calendar month. |
-| `srmc_eur_mwh` | float | EUR/MWh | Mean over the month's days of the daily `gas / 0.5 + 0.37 × EUA + 2` (derived; inputs not published). |
+| `srmc_eur_mwh` | float | €/MWh | Mean over the month's days of the daily `gas / 0.5 + 0.37 × EUA + 2` (derived; inputs not published). |
 | `gas_source` | string | | Gas source used on most days of the month (`eex_ngp` or `worldbank_monthly`). |
 | `days` | int | | Days with a gas power cost in the month. |
 
@@ -102,7 +102,7 @@ The daily values are published as `gas_cost_daily` (below).
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
 | `date` | datetime64 | | Calendar day. |
-| `srmc_eur_mwh` | float | EUR/MWh | Daily `gas / 0.5 + 0.37 × EUA + 2` (derived; raw EEX prices are not published). |
+| `srmc_eur_mwh` | float | €/MWh | Daily `gas / 0.5 + 0.37 × EUA + 2` (derived; raw EEX prices are not published). |
 | `gas_source` | string | | Gas source of that day (`eex_ngp` or `worldbank_monthly`). |
 
 ### `gas_gap_monthly` — monthly distribution of the gap to the gas power cost
@@ -112,7 +112,7 @@ The daily values are published as `gas_cost_daily` (below).
 | `area` | string | | As in `gas_influence_hourly`. |
 | `month` | datetime64 | | First day of the local month. |
 | `intervals` | int | | Hours with a price and a gas power cost. |
-| `q10`, `q25`, `q50`, `q75`, `q90` | float | EUR/MWh | Quantiles of the hourly gap `price − gas power cost of the local day`. |
+| `q10`, `q25`, `q50`, `q75`, `q90` | float | €/MWh | Quantiles of the hourly gap `price − gas power cost of the local day`. |
 
 ### `gas_influence_hourly`, `gas_influence_15min` — interval flags
 
@@ -120,9 +120,9 @@ The daily values are published as `gas_cost_daily` (below).
 |---|---|---|---|
 | `area`, `timestamp` | | | As in the price tables (15-minute table: Italian areas from 2025-10-01). |
 | `local_date`, `local_hour`, `month`, `weekend`, `season` | | | Local-time columns (see above). |
-| `price_eur_mwh` | float | EUR/MWh | Day-ahead price of the interval. |
-| `srmc_eur_mwh` | float | EUR/MWh | Gas power cost of the local day (derived; see `gas_cost_daily`). |
-| `gap_eur_mwh` | float | EUR/MWh | `price_eur_mwh − srmc_eur_mwh`. |
+| `price_eur_mwh` | float | €/MWh | Day-ahead price of the interval. |
+| `srmc_eur_mwh` | float | €/MWh | Gas power cost of the local day (derived; see `gas_cost_daily`). |
+| `gap_eur_mwh` | float | €/MWh | `price_eur_mwh − srmc_eur_mwh`. |
 | `influenced` | bool | | `price ≥` gas power cost of the local day. |
 | `gas_source` | string | | Gas price source of that day. |
 
@@ -147,15 +147,15 @@ Days without a gas power cost (the current day) are absent.
 | `area` | string | | All price areas. |
 | `local_date`, `month` | datetime64 | | Local day and month. |
 | `hours` | int | | Hourly prices in the day (days with fewer than 20 are skipped). |
-| `spread_eur_mwh` | float | EUR/MWh | Mean of the 7 highest minus mean of the 7 lowest hourly prices. |
-| `arbitrage_2h_eur_mw`, `arbitrage_4h_eur_mw` | float | EUR per MW per day | `0.85 × Σ top d − Σ bottom d` hourly prices; upper bound, perfect foresight. |
+| `spread_eur_mwh` | float | €/MWh | Mean of the 7 highest minus mean of the 7 lowest hourly prices. |
+| `arbitrage_2h_eur_mw`, `arbitrage_4h_eur_mw` | float | € per MW per day | `0.85 × Σ top d − Σ bottom d` hourly prices; upper bound, perfect foresight. |
 | `solar_share_daily` | float | 0–1 | Daily solar / total generation; empty for areas without generation data. |
 
 ### `evening_peak_daily` — the 19–20h hour of each day
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `area` | string | | `IT`, the seven Italian zones, `ES`. |
+| `area` | string | | `IT`, the seven Italian zones and the seven neighbours. |
 | `local_date`, `month` | datetime64 | | Local day and month. |
 | `load_mw`, `fossil_mw`, `battery_mw` | float | MW | Values in local hour 19. Period shares are ratios of sums. |
 
@@ -163,7 +163,7 @@ Days without a gas power cost (the current day) are absent.
 
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
-| `area` | string | | `IT`, the seven Italian zones, `ES`. |
+| `area` | string | | `IT`, the seven Italian zones and the seven neighbours. |
 | `local_date` | datetime64 | | Local day. |
 | `trough_mw` | float | MW | Minimum net load (load − solar − wind) in local hours 10–16. |
 | `peak_mw` | float | MW | Maximum net load in local hours 16–22. |
@@ -176,7 +176,7 @@ Days without a gas power cost (the current day) are absent.
 | `area`, `month` | | | Area and first day of the month. |
 | `window` | string | | `gas_peak`, `solar` or `other` (fixed local-hour windows). |
 | `intervals` | int | | Hourly intervals in the group. |
-| `price_eur_mwh` | float | EUR/MWh | Mean price. |
+| `price_eur_mwh` | float | €/MWh | Mean price. |
 | `zero_or_negative` | int | | Count of intervals with price <= 0. |
 
 ### `mix_classes_monthly` — prices by generation-mix class
@@ -186,7 +186,7 @@ Days without a gas power cost (the current day) are absent.
 | `area`, `month` | | | Area and first day of the month. |
 | `mix_class` | string | | Class from `classify_by_mix` (hourly mix). |
 | `intervals` | int | | Hourly intervals in the group. |
-| `price_eur_mwh` | float | EUR/MWh | Mean price. |
+| `price_eur_mwh` | float | €/MWh | Mean price. |
 
 ### `gas_influence_wind_solar` — gas influence by wind+solar share
 
@@ -213,7 +213,7 @@ Battery shares of demand in evening summaries use as denominator only the load o
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
 | `date` | datetime64 | | Calendar day, from 2024-01-01 to the build day. |
-| `ttf_eur_mwh` | float | EUR/MWh | TTF price used for that day (see priority below). Empty where no source covers the day. |
+| `ttf_eur_mwh` | float | €/MWh | TTF price used for that day (see priority below). Empty where no source covers the day. |
 | `gas_source` | string | | `eex_ngp` (EEX Neutral Gas Price for that delivery day), `worldbank_monthly` (monthly average of the month containing the day), or `missing`. |
 
 ### `carbon_daily` — daily EUA price (restricted values)
@@ -221,7 +221,7 @@ Battery shares of demand in evening summaries use as denominator only the load o
 | Column | Type | Unit | Meaning |
 |---|---|---|---|
 | `date` | datetime64 | | Calendar day. |
-| `eua_eur_t` | float | EUR/tCO2 | EUA primary auction clearing price, carried forward on days without an auction (mean if several auctions on one day). |
+| `eua_eur_t` | float | €/tCO₂ | EUA primary auction clearing price, carried forward on days without an auction (mean if several auctions on one day). |
 | `carbon_source` | string | | `eex_auction` (auction held that day) or `eex_auction_carried_forward`. |
 
 ## Raw tables (local only)
@@ -248,7 +248,7 @@ analyses. Differences are expected and are stated in the methodology.
   the last 60 days only; the daily history is therefore built by archiving every download. It is
   a restricted source: values stay local.
 - **World Bank.** Monthly average of "Natural gas, Europe" (TTF-based), in USD/MMBtu. Converted
-  to EUR/MWh with `1 MMBtu = 0.293071 MWh` and the monthly mean of the ECB daily USD/EUR
+  to €/MWh with `1 MMBtu = 0.293071 MWh` and the monthly mean of the ECB daily USD/EUR
   reference rate. Every day of a month gets the same value.
 - **EUA primary auction vs EUA futures.** The carbon price is the clearing price of EEX primary
   market auctions (auction days only, carried forward in between). Ember uses front-December

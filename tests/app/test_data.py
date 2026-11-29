@@ -22,5 +22,14 @@ def test_date_range(metrics_fixture) -> None:
 
 
 def test_reports_missing_are_empty() -> None:
-    assert data.load_replication() == []
     assert data.load_quality() == {}
+
+
+def test_local_time_sql_uses_each_area_time_zone() -> None:
+    sql = f"""
+        SELECT area, hour({data.LOCAL_TIME}) AS h
+        FROM (VALUES ('IT', TIMESTAMPTZ '2025-06-01 10:00:00+00'),
+                     ('GR', TIMESTAMPTZ '2025-06-01 10:00:00+00')) t(area, timestamp)
+    """
+    out = data.query(sql).set_index("area")["h"].to_dict()
+    assert out == {"IT": 12, "GR": 13}
