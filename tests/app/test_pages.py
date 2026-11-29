@@ -559,6 +559,9 @@ def test_daily_spread_headline_and_chart_values(metrics_fixture) -> None:
     profitable = at.dataframe[0].value
     italy = profitable[profitable["Area"] == "Italy"].iloc[0]
     assert (italy["Days"], italy["Profitable days, 2 h"]) == (4, 3)
+    assert italy["Year"] == "2026 (partial)"
+    assert (italy["2 h vs threshold"], italy["4 h vs threshold"]) == ("below 200", "below 200")
+    assert any("about 200 cycles a year" in c.value for c in at.caption)
     assert any("85 % round-trip efficiency" in c.value for c in at.caption)
 
 
@@ -582,3 +585,38 @@ def test_daily_spread_empty_table_shows_info(metrics_fixture) -> None:
     at = _spread_page().run()
     assert not at.exception
     assert any("No daily spread data" in i.value for i in at.info)
+
+
+def test_daily_spread_profitable_days_per_year_flag_threshold(metrics_fixture) -> None:
+    _spread_tables()
+    folder = paths.processed_dir() / "metrics"
+    days = pd.date_range("2025-01-01", "2025-12-31", freq="D")
+    full = pd.DataFrame(
+        {
+            "area": "IT",
+            "local_date": days,
+            "month": days.to_period("M").to_timestamp(),
+            "hours": 24,
+            "spread_eur_mwh": 10.0,
+            "arbitrage_2h_eur_mw": [1.0 if i < 210 else -1.0 for i in range(len(days))],
+            "arbitrage_4h_eur_mw": [1.0 if i < 150 else -1.0 for i in range(len(days))],
+            "solar_share_daily": 0.2,
+        }
+    )
+    old = pd.read_parquet(folder / "daily_spread.parquet")
+    old = old[~((old["area"] == "IT") & (old["local_date"].dt.year == 2025))]
+    storage.write_parquet(
+        pd.concat([old, full], ignore_index=True), folder / "daily_spread.parquet"
+    )
+    hourly = pd.read_parquet(folder / "gas_influence_hourly.parquet")
+    early = hourly.assign(local_date=pd.Timestamp("2025-01-01"))
+    storage.write_parquet(
+        pd.concat([early, hourly], ignore_index=True), folder / "gas_influence_hourly.parquet"
+    )
+    at = _spread_page().run()
+    assert not at.exception
+    table = at.dataframe[0].value
+    row = table[(table["Area"] == "Italy") & table["Year"].str.startswith("2025")].iloc[0]
+    assert row["Year"] == "2025"  # full year inside the period
+    assert (row["Profitable days, 2 h"], row["2 h vs threshold"]) == (210, "reaches 200")
+    assert (row["Profitable days, 4 h"], row["4 h vs threshold"]) == (150, "below 200")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -14,6 +15,7 @@ import streamlit as st
 from components import benchmarks, charts, data, filters, theme
 
 from italy_power import config
+from italy_power.metrics.spread import MACSE_CYCLES
 
 st.set_page_config(page_title="Daily spread", layout="wide")
 SOURCE = "Source: ENTSO-E Transparency Platform; author's calculations"
@@ -243,7 +245,7 @@ for column, name in (("arbitrage_2h_eur_mw", "2 h"), ("arbitrage_4h_eur_mw", "4 
     )
 profitable = (
     arb.dropna(subset=["arbitrage_2h_eur_mw", "arbitrage_4h_eur_mw"])
-    .groupby("area")
+    .groupby(["area", "year"])
     .agg(
         days=("local_date", "size"),
         profitable_2h=("arbitrage_2h_eur_mw", lambda s: int((s > 0).sum())),
@@ -251,27 +253,53 @@ profitable = (
     )
     .reset_index()
 )
+
+
+def threshold_mark(count: int) -> str:
+    return f"reaches {MACSE_CYCLES}" if count >= MACSE_CYCLES else f"below {MACSE_CYCLES}"
+
+
+def year_label(year: str) -> str:
+    covers_all = start <= date(int(year), 1, 1) and end >= date(int(year), 12, 31)
+    return year if covers_all else f"{year} (partial)"
+
+
 if profitable.empty:
     st.info("No arbitrage data for this selection.")
 else:
-    profitable["area"] = profitable["area"].map(label)
-    st.markdown("**Profitable days** (daily value above zero) in the selected period")
+    profitable["Area"] = profitable["area"].map(label)
+    profitable["Year"] = profitable["year"].map(year_label)
+    profitable["2 h vs threshold"] = profitable["profitable_2h"].map(threshold_mark)
+    profitable["4 h vs threshold"] = profitable["profitable_4h"].map(threshold_mark)
+    st.markdown("**Profitable days per year** (daily value above zero)")
     st.dataframe(
         profitable.rename(
             columns={
-                "area": "Area",
                 "days": "Days",
                 "profitable_2h": "Profitable days, 2 h",
                 "profitable_4h": "Profitable days, 4 h",
             }
-        ),
+        )[
+            [
+                "Area",
+                "Year",
+                "Days",
+                "Profitable days, 2 h",
+                "2 h vs threshold",
+                "Profitable days, 4 h",
+                "4 h vs threshold",
+            ]
+        ],
         hide_index=True,
         width="stretch",
     )
     st.caption(
-        "For comparison with Ember's 200-cycle MACSE break-even note: a battery cycling once "
-        "a day can use at most one cycle per profitable day."
+        f"Ember mentions a break-even of about {MACSE_CYCLES} cycles a year for storage under "
+        "Italy's MACSE auctions. With one cycle per day, a battery can run at most one profitable "
+        "cycle per profitable day; the table shows how many such days each area had per year "
+        "(partial years marked)."
     )
+
 
 # 6. Benchmarks
 benchmarks.panel(["R1", "R2"])
