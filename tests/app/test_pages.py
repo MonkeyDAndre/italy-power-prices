@@ -1,5 +1,6 @@
 import base64
 import json
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -709,3 +710,44 @@ def test_europe_empty_table_shows_info(metrics_fixture) -> None:
     at = _europe_page().run()
     assert not at.exception
     assert any("No Italian price data" in i.value for i in at.info)
+
+
+def _explorer_page() -> AppTest:
+    return AppTest.from_file(str(APP / "pages" / "6_Data_explorer.py"), default_timeout=60)
+
+
+def test_explorer_filters_reduce_rows(metrics_fixture) -> None:
+    at = _explorer_page().run()
+    assert not at.exception
+    assert at.sidebar.selectbox[0].options == ["prices_hourly", "gas_influence_hourly"]
+    # default: first area only (IT), whole period: 48 hourly rows
+    assert at.dataframe[0].value["area"].unique().tolist() == ["IT"]
+    assert len(at.dataframe[0].value) == 48
+    assert "prices_hourly: 48 rows match your filters" in [h.value for h in at.header]
+    at.sidebar.multiselect[0].set_value(["IT", "ES"]).run()
+    assert len(at.dataframe[0].value) == 96
+    at.sidebar.date_input[0].set_value((date(2026, 3, 2), date(2026, 3, 2))).run()
+    assert not at.exception
+    frame = at.dataframe[0].value
+    assert len(frame) == 48  # one local day x two areas
+    assert set(frame["area"]) == {"IT", "ES"}
+    assert any("contains all 48 filtered rows" in c.value for c in at.caption)
+
+
+def test_explorer_chart_follows_column_choice(metrics_fixture) -> None:
+    at = _explorer_page().run()
+    assert not at.exception
+    assert len(at.get("plotly_chart")) == 1
+    at.selectbox[1].set_value("load_mw").run()
+    assert not at.exception
+    spec = json.loads(at.get("plotly_chart")[0].proto.spec)
+    assert "load_mw" in spec["layout"]["title"]["text"]
+    assert any("timestamp" in o for o in at.selectbox[0].options)
+
+
+def test_explorer_other_table_without_area_filter_columns(metrics_fixture) -> None:
+    at = _explorer_page().run()
+    at.sidebar.selectbox[0].set_value("gas_influence_hourly").run()
+    assert not at.exception
+    assert len(at.dataframe[0].value) == 48
+    assert {"srmc_eur_mwh", "gap_eur_mwh"} <= set(at.dataframe[0].value.columns)
