@@ -317,3 +317,52 @@ def test_gas_vs_solar_page_nan_prices_show_na(metrics_fixture) -> None:
     at = _solar_page().run()
     assert not at.exception
     assert any("n/a cheaper" in h.value for h in at.header)
+
+
+def _load_weighted_prices() -> None:
+    """Unequal loads: solar IT 85 load-weighted vs 70 simple; gas peak 125 vs 150."""
+    folder = paths.processed_dir() / "metrics"
+    local = pd.to_datetime(
+        ["2026-03-02 10:00", "2026-03-02 11:00", "2026-03-02 19:00", "2026-03-02 20:00"]
+    )
+    ts = local.tz_localize("Europe/Rome").tz_convert("UTC")
+    frame = pd.DataFrame(
+        {
+            "area": "IT",
+            "timestamp": ts,
+            "price_eur_mwh": [100.0, 40.0, 200.0, 100.0],
+            "load_mw": [3000.0, 1000.0, 1000.0, 3000.0],
+        }
+    )
+    zone = frame.iloc[:1].assign(area="IT_SUD")
+    storage.write_parquet(pd.concat([frame, zone]), folder / "prices_hourly.parquet")
+
+
+def test_gas_vs_solar_load_weighted_values_zero_and_weekend(metrics_fixture) -> None:
+    _window_tables()
+    _load_weighted_prices()
+    folder = paths.processed_dir() / "metrics"
+    flags = pd.read_parquet(folder / "gas_influence_hourly.parquet")
+    weekend = flags["local_date"] == pd.Timestamp("2026-03-03")
+    flags["weekend"] = weekend
+    flags.loc[weekend, "price_eur_mwh"] += 10.0
+    storage.write_parquet(flags, folder / "gas_influence_hourly.parquet")
+    at = _solar_page().run()
+    assert not at.exception
+    # interval-weighted headline stays 40%; load-weighted caption is 1 - 85/125 = 32%
+    assert "Load-weighted: Italy 32%" in _captions(at)
+    tables = {i: df.value for i, df in enumerate(at.dataframe)}
+    window_table = tables[0]
+    assert window_table.loc["Solar hours", "Italy load-weighted"] == "€85.0/MWh"
+    assert window_table.loc["Solar hours", "Italy simple mean"] == "€70.0/MWh"
+    assert window_table.loc["Gas-peak hours", "Italy load-weighted"] == "€125.0/MWh"
+    assert window_table.loc["Gas-peak hours", "Italy simple mean"] == "€150.0/MWh"
+    # zero/negative: IT_SUD has 5 solar-hour intervals in 2026 in the synthetic table
+    zero_chart = at.get("plotly_chart")[-1].proto.spec
+    assert "zero and negative" in zero_chart.lower()
+    assert "AAAAAAAAFEA=" in zero_chart  # float64 5.0, one bar for IT_SUD 2026
+    # weekday/weekend: Italy solar hours 107..115 weekday (mean 111), weekend +10
+    split = tables[len(tables) - 1]
+    row = split.loc[("Italy", "Solar hours")]
+    assert row["Weekday"] == "€111.0/MWh"
+    assert row["Weekend"] == "€121.0/MWh"
