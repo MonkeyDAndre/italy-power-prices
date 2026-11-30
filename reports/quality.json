@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T15:11:11+00:00",
+  "generated_at": "2026-11-30T18:20:36+00:00",
   "summary": {
     "pass": 277,
     "warn": 34,
@@ -25,7 +25,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_NORD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -67,7 +67,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_CNOR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -109,7 +109,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_CSUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -151,7 +151,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_SUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -193,7 +193,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_CALA",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -235,7 +235,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_SICI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -277,7 +277,7 @@
       "dataset": "day_ahead_prices",
       "area": "IT_SARD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -319,7 +319,7 @@
       "dataset": "day_ahead_prices",
       "area": "ES",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -361,7 +361,7 @@
       "dataset": "day_ahead_prices",
       "area": "FR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -403,14 +403,14 @@
       "dataset": "day_ahead_prices",
       "area": "DE_LU",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "day_ahead_prices",
       "area": "DE_LU",
       "status": "warn",
-      "detail": "96 of 56139 intervals missing (0.171%); worst: 2026-11-21: 96 missing"
+      "detail": "96 of 56235 intervals missing (0.171%); worst: 2026-11-21: 96 missing"
     },
     {
       "check": "resolution",
@@ -445,7 +445,7 @@
       "dataset": "day_ahead_prices",
       "area": "AT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -487,7 +487,7 @@
       "dataset": "day_ahead_prices",
       "area": "CH",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -529,7 +529,7 @@
       "dataset": "day_ahead_prices",
       "area": "SI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
@@ -571,14 +571,14 @@
       "dataset": "day_ahead_prices",
       "area": "GR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "day_ahead_prices",
       "area": "GR",
       "status": "warn",
-      "detail": "96 of 56139 intervals missing (0.171%); worst: 2026-11-21: 96 missing"
+      "detail": "96 of 56235 intervals missing (0.171%); worst: 2026-11-21: 96 missing"
     },
     {
       "check": "resolution",
@@ -613,14 +613,14 @@
       "dataset": "load",
       "area": "IT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -655,14 +655,14 @@
       "dataset": "load",
       "area": "IT_NORD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT_NORD",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -697,14 +697,14 @@
       "dataset": "load",
       "area": "IT_CNOR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT_CNOR",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -739,14 +739,14 @@
       "dataset": "load",
       "area": "IT_CSUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT_CSUD",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -781,14 +781,14 @@
       "dataset": "load",
       "area": "IT_SUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT_SUD",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -823,14 +823,14 @@
       "dataset": "load",
       "area": "IT_CALA",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT_CALA",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -865,14 +865,14 @@
       "dataset": "load",
       "area": "IT_SICI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT_SICI",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -907,14 +907,14 @@
       "dataset": "load",
       "area": "IT_SARD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "IT_SARD",
       "status": "warn",
-      "detail": "37 of 75864 intervals missing (0.049%); worst: 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "24 of 75960 intervals missing (0.032%); worst: 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -949,14 +949,14 @@
       "dataset": "load",
       "area": "ES",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "ES",
       "status": "warn",
-      "detail": "184 of 102144 intervals missing (0.180%); worst: 2025-04-29: 96 missing; 2025-04-28: 46 missing; 2026-11-29: 36 missing"
+      "detail": "170 of 102240 intervals missing (0.166%); worst: 2025-04-29: 96 missing; 2025-04-28: 46 missing; 2026-11-30: 22 missing"
     },
     {
       "check": "resolution",
@@ -991,14 +991,14 @@
       "dataset": "load",
       "area": "FR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "FR",
       "status": "warn",
-      "detail": "54 of 75864 intervals missing (0.071%); worst: 2026-11-29: 36 missing; 2025-12-10: 15 missing; 2024-12-31: 3 missing"
+      "detail": "38 of 75960 intervals missing (0.050%); worst: 2026-11-30: 20 missing; 2025-12-10: 15 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "resolution",
@@ -1033,14 +1033,14 @@
       "dataset": "load",
       "area": "DE_LU",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "DE_LU",
       "status": "warn",
-      "detail": "38 of 102144 intervals missing (0.037%); worst: 2026-11-29: 38 missing"
+      "detail": "25 of 102240 intervals missing (0.024%); worst: 2026-11-30: 25 missing"
     },
     {
       "check": "resolution",
@@ -1075,14 +1075,14 @@
       "dataset": "load",
       "area": "AT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "AT",
       "status": "warn",
-      "detail": "36 of 102144 intervals missing (0.035%); worst: 2026-11-29: 36 missing"
+      "detail": "22 of 102240 intervals missing (0.022%); worst: 2026-11-30: 22 missing"
     },
     {
       "check": "resolution",
@@ -1117,14 +1117,14 @@
       "dataset": "load",
       "area": "CH",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "CH",
       "status": "warn",
-      "detail": "9 of 25536 intervals missing (0.035%); worst: 2026-11-29: 9 missing"
+      "detail": "6 of 25560 intervals missing (0.023%); worst: 2026-11-30: 6 missing"
     },
     {
       "check": "resolution",
@@ -1159,14 +1159,14 @@
       "dataset": "load",
       "area": "SI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "SI",
       "status": "warn",
-      "detail": "99 of 39507 intervals missing (0.251%); worst: 2026-11-29: 33 missing; 2024-06-11: 5 missing; 2024-10-27: 2 missing"
+      "detail": "86 of 39603 intervals missing (0.217%); worst: 2026-11-30: 20 missing; 2024-06-11: 5 missing; 2024-10-27: 2 missing"
     },
     {
       "check": "resolution",
@@ -1201,14 +1201,14 @@
       "dataset": "load",
       "area": "GR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "load",
       "area": "GR",
       "status": "warn",
-      "detail": "36 of 53040 intervals missing (0.068%); worst: 2026-11-29: 34 missing; 2024-10-27: 1 missing; 2026-03-29: 1 missing"
+      "detail": "24 of 53136 intervals missing (0.045%); worst: 2026-11-30: 22 missing; 2024-10-27: 1 missing; 2026-03-29: 1 missing"
     },
     {
       "check": "resolution",
@@ -1243,14 +1243,14 @@
       "dataset": "generation",
       "area": "IT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
@@ -1306,21 +1306,21 @@
       "dataset": "generation",
       "area": "IT_NORD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_NORD",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "IT_NORD",
       "status": "pass",
-      "detail": "19 series; lowest coverage: Fossil Hard coal consumption: 2.3%, Other renewable generation: 10.9%, Waste generation: 12.1%, Other renewable consumption: 12.5%, Geothermal generation: 19.9%"
+      "detail": "19 series; lowest coverage: Fossil Hard coal consumption: 2.4%, Other renewable generation: 10.9%, Waste generation: 12.0%, Other renewable consumption: 12.5%, Geothermal generation: 19.8%"
     },
     {
       "check": "categories_present",
@@ -1369,21 +1369,21 @@
       "dataset": "generation",
       "area": "IT_CNOR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_CNOR",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "IT_CNOR",
       "status": "pass",
-      "detail": "15 series; lowest coverage: Fossil Hard coal generation: 0.5%, Other renewable consumption: 5.6%, Fossil Oil generation: 11.1%, Waste generation: 12.1%, Other renewable generation: 17.8%"
+      "detail": "15 series; lowest coverage: Fossil Hard coal generation: 0.5%, Other renewable consumption: 5.6%, Fossil Oil generation: 11.1%, Waste generation: 12.0%, Other renewable generation: 17.7%"
     },
     {
       "check": "categories_present",
@@ -1432,21 +1432,21 @@
       "dataset": "generation",
       "area": "IT_CSUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_CSUD",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "IT_CSUD",
       "status": "pass",
-      "detail": "20 series; lowest coverage: Fossil Oil consumption: 0.0%, Other consumption: 0.0%, Wind Onshore consumption: 0.1%, Other renewable consumption: 9.3%, Waste generation: 12.1%"
+      "detail": "20 series; lowest coverage: Fossil Oil consumption: 0.0%, Other consumption: 0.0%, Wind Onshore consumption: 0.1%, Other renewable consumption: 9.3%, Waste generation: 12.0%"
     },
     {
       "check": "categories_present",
@@ -1495,21 +1495,21 @@
       "dataset": "generation",
       "area": "IT_SUD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_SUD",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "IT_SUD",
       "status": "pass",
-      "detail": "15 series; lowest coverage: Solar consumption: 0.0%, Fossil Hard coal consumption: 5.0%, Waste generation: 12.1%, Geothermal generation: 19.9%, Fossil Coal-derived gas generation: 94.5%"
+      "detail": "15 series; lowest coverage: Solar consumption: 0.0%, Fossil Hard coal consumption: 5.1%, Waste generation: 12.0%, Geothermal generation: 19.8%, Fossil Coal-derived gas generation: 94.5%"
     },
     {
       "check": "categories_present",
@@ -1558,21 +1558,21 @@
       "dataset": "generation",
       "area": "IT_CALA",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_CALA",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "IT_CALA",
       "status": "pass",
-      "detail": "10 series; lowest coverage: Fossil Oil generation: 0.5%, Fossil Hard coal generation: 0.5%, Geothermal generation: 19.9%, Waste generation: 68.8%, Biomass generation: 100.0%"
+      "detail": "10 series; lowest coverage: Fossil Oil generation: 0.5%, Fossil Hard coal generation: 0.5%, Geothermal generation: 19.8%, Waste generation: 68.7%, Biomass generation: 100.0%"
     },
     {
       "check": "categories_present",
@@ -1621,14 +1621,14 @@
       "dataset": "generation",
       "area": "IT_SICI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_SICI",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
@@ -1684,14 +1684,14 @@
       "dataset": "generation",
       "area": "IT_SARD",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "IT_SARD",
       "status": "warn",
-      "detail": "90 of 75864 intervals missing (0.119%); worst: 2026-11-19: 53 missing; 2026-11-29: 34 missing; 2024-12-31: 3 missing"
+      "detail": "77 of 75960 intervals missing (0.101%); worst: 2026-11-19: 53 missing; 2026-11-30: 21 missing; 2024-12-31: 3 missing"
     },
     {
       "check": "type_coverage",
@@ -1747,21 +1747,21 @@
       "dataset": "generation",
       "area": "ES",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "ES",
       "status": "warn",
-      "detail": "183 of 102144 intervals missing (0.179%); worst: 2025-04-29: 96 missing; 2025-04-28: 46 missing; 2026-11-29: 33 missing"
+      "detail": "171 of 102240 intervals missing (0.167%); worst: 2025-04-29: 96 missing; 2025-04-28: 46 missing; 2026-11-30: 21 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "ES",
       "status": "pass",
-      "detail": "23 series; lowest coverage: Energy storage consumption: 37.2%, Energy storage generation: 37.2%, Biomass generation: 100.0%, Fossil Gas generation: 100.0%, Nuclear generation: 100.0%"
+      "detail": "23 series; lowest coverage: Energy storage consumption: 37.3%, Energy storage generation: 37.3%, Fossil Gas generation: 100.0%, Biomass generation: 100.0%, Fossil Brown coal/Lignite generation: 100.0%"
     },
     {
       "check": "categories_present",
@@ -1810,21 +1810,21 @@
       "dataset": "generation",
       "area": "FR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "FR",
       "status": "warn",
-      "detail": "161 of 76728 intervals missing (0.210%); worst: 2026-01-01: 92 missing; 2026-11-29: 36 missing; 2025-12-10: 15 missing"
+      "detail": "145 of 76824 intervals missing (0.189%); worst: 2026-01-01: 92 missing; 2026-11-30: 20 missing; 2025-12-10: 15 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "FR",
       "status": "pass",
-      "detail": "19 series; lowest coverage: Fossil Oil consumption: 0.0%, Wind Onshore consumption: 0.0%, Wind Offshore consumption: 0.9%, Fossil Hard coal generation: 21.8%, Energy storage generation: 72.1%"
+      "detail": "19 series; lowest coverage: Fossil Oil consumption: 0.0%, Wind Onshore consumption: 0.0%, Wind Offshore consumption: 0.9%, Fossil Hard coal generation: 21.8%, Energy storage generation: 72.2%"
     },
     {
       "check": "categories_present",
@@ -1873,14 +1873,14 @@
       "dataset": "generation",
       "area": "DE_LU",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "DE_LU",
       "status": "warn",
-      "detail": "34 of 102144 intervals missing (0.033%); worst: 2026-11-29: 34 missing"
+      "detail": "21 of 102240 intervals missing (0.021%); worst: 2026-11-30: 21 missing"
     },
     {
       "check": "type_coverage",
@@ -1936,14 +1936,14 @@
       "dataset": "generation",
       "area": "AT",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "AT",
       "status": "warn",
-      "detail": "36 of 102144 intervals missing (0.035%); worst: 2026-11-29: 36 missing"
+      "detail": "23 of 102240 intervals missing (0.022%); worst: 2026-11-30: 23 missing"
     },
     {
       "check": "type_coverage",
@@ -1999,14 +1999,14 @@
       "dataset": "generation",
       "area": "CH",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "CH",
       "status": "warn",
-      "detail": "9 of 25536 intervals missing (0.035%); worst: 2026-11-29: 9 missing"
+      "detail": "6 of 25560 intervals missing (0.023%); worst: 2026-11-30: 6 missing"
     },
     {
       "check": "type_coverage",
@@ -2062,21 +2062,21 @@
       "dataset": "generation",
       "area": "SI",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "SI",
       "status": "warn",
-      "detail": "37 of 39507 intervals missing (0.094%); worst: 2026-11-29: 33 missing; 2024-10-27: 2 missing; 2025-10-26: 2 missing"
+      "detail": "24 of 39603 intervals missing (0.061%); worst: 2026-11-30: 20 missing; 2024-10-27: 2 missing; 2025-10-26: 2 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "SI",
       "status": "pass",
-      "detail": "12 series; lowest coverage: Other generation: 47.1%, Other renewable generation: 47.1%, Fossil Gas generation: 100.0%, Biomass generation: 100.0%, Fossil Oil generation: 100.0%"
+      "detail": "12 series; lowest coverage: Other generation: 47.3%, Other renewable generation: 47.3%, Fossil Gas generation: 100.0%, Biomass generation: 100.0%, Fossil Oil generation: 100.0%"
     },
     {
       "check": "categories_present",
@@ -2125,21 +2125,21 @@
       "dataset": "generation",
       "area": "GR",
       "status": "pass",
-      "detail": "data from 2024-01-01 to 2026-11-29; expected 2024-01-01 to 2026-11-29"
+      "detail": "data from 2024-01-01 to 2026-11-30; expected 2024-01-01 to 2026-11-30"
     },
     {
       "check": "completeness",
       "dataset": "generation",
       "area": "GR",
       "status": "warn",
-      "detail": "36 of 40587 intervals missing (0.089%); worst: 2026-11-29: 34 missing; 2024-03-31: 2 missing"
+      "detail": "24 of 40683 intervals missing (0.059%); worst: 2026-11-30: 22 missing; 2024-03-31: 2 missing"
     },
     {
       "check": "type_coverage",
       "dataset": "generation",
       "area": "GR",
       "status": "pass",
-      "detail": "10 series; lowest coverage: Energy storage consumption: 39.2%, Energy storage generation: 39.2%, Hydro Pumped Storage consumption: 41.1%, Hydro Pumped Storage generation: 99.9%, Hydro Water Reservoir generation: 99.9%"
+      "detail": "10 series; lowest coverage: Energy storage consumption: 39.4%, Energy storage generation: 39.4%, Hydro Pumped Storage consumption: 41.2%, Hydro Pumped Storage generation: 99.9%, Hydro Water Reservoir generation: 99.9%"
     },
     {
       "check": "categories_present",
@@ -2174,7 +2174,7 @@
       "dataset": "load",
       "area": "IT",
       "status": "pass",
-      "detail": "median relative gap between sum of zones and Italy: 0.00% over 25528 hours"
+      "detail": "median relative gap between sum of zones and Italy: 0.00% over 25555 hours"
     },
     {
       "check": "gas_cross_source",
