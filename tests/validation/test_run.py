@@ -84,3 +84,25 @@ def test_validate_generation_runs_main_type_coverage() -> None:
     results = run.validate_electricity(today=date(2024, 1, 31))
     gen = {r.check: r for r in results if r.dataset == "generation" and r.area == "IT"}
     assert gen["main_type_coverage"].status == "pass"
+
+
+def test_out_of_range_value_is_discarded_logged_and_not_fatal() -> None:
+    # Real case: ENTSO-E published 20,836,580 MW for Swiss load on 2026-12-03 23:00 UTC.
+    ts = pd.date_range(
+        "2026-12-01", "2026-12-08", freq="1h", tz="Europe/Zurich", inclusive="left"
+    ).tz_convert("UTC")
+    df = pd.DataFrame({"timestamp": ts, "value": 8_000.0, "area": "CH"})
+    df.loc[df["timestamp"] == pd.Timestamp("2026-12-03 23:00", tz="UTC"), "value"] = 20_836_580.0
+    storage.write_parquet(df, storage.raw_path("entsoe", "load", "CH", date(2026, 12, 1)))
+
+    results = run.validate_all(today=date(2026, 12, 7))
+
+    ch = {r.check: r for r in results if r.dataset == "load" and r.area == "CH"}
+    assert ch["range"].status == "warn"
+    assert ch["completeness"].status == "warn"  # the discarded hour now counts as missing
+    assert "1 of" in ch["completeness"].detail
+    assert all(r.status != "fail" for r in results)
+    log = pd.read_csv(paths.reports_dir() / "discarded_values.csv")
+    assert log[["dataset", "area"]].to_numpy().tolist() == [["load", "CH"]]
+    assert log.loc[0, "timestamp"] == "2026-12-03T23:00:00+00:00"
+    assert log.loc[0, "value"] == 20_836_580.0

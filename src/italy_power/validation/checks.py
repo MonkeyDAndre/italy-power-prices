@@ -91,18 +91,20 @@ def check_completeness(
     per_day = _missing_by_day(df, groups)
     expected, missing = int(per_day["expected"].sum()), int(per_day["missing"].sum())
     share = missing / expected if expected else 1.0
-    status: Status = (
-        "pass" if missing == 0 else ("warn" if share <= config.MISSING_FAIL_SHARE else "fail")
-    )
+    # Missing data is a warning, never a failure: the pipeline goes on with the data it has.
+    status: Status = "pass" if missing == 0 else "warn"
+    high = share > config.MISSING_HIGH_SHARE
     worst = per_day.nlargest(3, "missing")
     worst = worst[worst["missing"] > 0]
     where = "; ".join(
         " ".join(str(r[c]) for c in [*groups, "day"]) + f": {r['missing']} missing"
         for _, r in worst.iterrows()
     )
-    detail = f"{missing} of {expected} intervals missing ({share:.3%})" + (
-        f"; worst: {where}" if where else ""
-    )
+    detail = f"{missing} of {expected} intervals missing ({share:.3%})"
+    if high:
+        detail += f", above the {config.MISSING_HIGH_SHARE:.0%} threshold"
+    if where:
+        detail += f"; worst: {where}"
     return [CheckResult("completeness", dataset, area, status, detail)]
 
 
@@ -218,11 +220,15 @@ def check_resolution(
 def check_range(
     df: pd.DataFrame, dataset: str, area: str, low: float, high: float, *, column: str = "value"
 ) -> list[CheckResult]:
+    """Report values outside the physical range; they are discarded as missing (cleaning.py)."""
     bad = df[(df[column] < low) | (df[column] > high)]
-    status: Status = "fail" if len(bad) else "pass"
-    detail = f"{len(bad)} values outside [{low}, {high}]"
+    status: Status = "warn" if len(bad) else "pass"
+    detail = f"{len(bad)} values outside [{low:g}, {high:g}]"
     if len(bad):
-        detail += f"; e.g. {bad[column].iloc[0]} at {bad['timestamp'].iloc[0]}"
+        detail += (
+            f" discarded as missing; e.g. {bad[column].iloc[0]} at {bad['timestamp'].iloc[0]}"
+            " (all listed in reports/discarded_values.csv)"
+        )
     return [CheckResult("range", dataset, area, status, detail)]
 
 

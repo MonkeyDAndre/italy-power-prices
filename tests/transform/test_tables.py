@@ -51,3 +51,13 @@ def test_write_partitioned_removes_stale_year_partitions() -> None:
     assert not (folder / "2019.parquet").exists()
     assert (folder / "2025.parquet").exists()
     assert (folder / "notes.txt").exists()
+
+
+def test_build_table_drops_values_outside_the_physical_range() -> None:
+    ts = pd.date_range("2026-12-03 21:00", periods=4, freq="1h", tz="UTC")
+    df = pd.DataFrame(
+        {"timestamp": ts, "value": [9_900.0, 9_067.0, 20_836_580.0, 5_555.0], "area": "CH"}
+    )
+    storage.write_parquet(df, storage.raw_path("entsoe", "load", "CH", date(2026, 12, 1)))
+    out = tables.build_table("load")
+    assert out["load_mw"].tolist() == [9_900.0, 9_067.0, 5_555.0]

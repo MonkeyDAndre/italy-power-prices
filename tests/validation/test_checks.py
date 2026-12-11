@@ -30,12 +30,17 @@ def test_completeness_handles_dst_days() -> None:
     assert checks.check_completeness(autumn, "prices", "IT_NORD")[0].status == "pass"
 
 
-def test_completeness_warns_on_small_gap_and_fails_on_large() -> None:
+def test_completeness_warns_on_gaps_and_flags_large_ones() -> None:
+    # Missing data never stops the pipeline: gaps are warnings, large ones are flagged.
     df = _hourly("2025-01-01", "2025-05-01")  # 2879 hours
     small = df.drop(index=df.index[100:110])  # 10 missing < 1 %
     large = df.drop(index=df.index[100:200])  # 100 missing > 1 %, incl. three whole days
-    assert checks.check_completeness(small, "prices", "IT_NORD")[0].status == "warn"
-    assert checks.check_completeness(large, "prices", "IT_NORD")[0].status == "fail"
+    small_res = checks.check_completeness(small, "prices", "IT_NORD")[0]
+    large_res = checks.check_completeness(large, "prices", "IT_NORD")[0]
+    assert small_res.status == "warn"
+    assert "above" not in small_res.detail
+    assert large_res.status == "warn"
+    assert "above the 1% threshold" in large_res.detail
 
 
 def test_completeness_after_switch_to_15_minutes() -> None:
@@ -55,7 +60,8 @@ def test_completeness_per_group_for_generation() -> None:
         ]
     )
     res = checks.check_completeness(gen, "generation", "IT", ["psr_type", "direction"])[0]
-    assert res.status == "fail"  # 5 of 96 rows missing > 1 %
+    assert res.status == "warn"  # 5 of 96 rows missing > 1 %: flagged, not fatal
+    assert "above the 1% threshold" in res.detail
     assert "Fossil Gas" in res.detail
 
 
@@ -91,10 +97,15 @@ def test_resolution_of_long_generation_table_is_per_series() -> None:
     assert "[60]" in res.detail
 
 
-def test_range_fails_outside_bounds() -> None:
+def test_range_warns_and_reports_discarded_values() -> None:
+    # Values outside the physical range are discarded as missing, so the check only warns.
     df = _hourly("2025-06-01", "2025-06-02")
+    assert checks.check_range(df, "prices", "IT_NORD", -500, 5000)[0].status == "pass"
     df.loc[3, "value"] = 9999.0
-    assert checks.check_range(df, "prices", "IT_NORD", -500, 5000)[0].status == "fail"
+    res = checks.check_range(df, "prices", "IT_NORD", -500, 5000)[0]
+    assert res.status == "warn"
+    assert "1 values outside [-500, 5000] discarded as missing" in res.detail
+    assert "9999.0" in res.detail
 
 
 def test_coverage_warns_when_data_ends_early() -> None:

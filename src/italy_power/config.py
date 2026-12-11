@@ -72,7 +72,14 @@ PRICE_RANGE = (-500.0, 5000.0)  # EUR/MWh
 # France's winter load can exceed 90 GW; the bound leaves room above the largest area.
 LOAD_RANGE_MW = (0.0, 120_000.0)
 GENERATION_RANGE_MW = (0.0, 120_000.0)
-MISSING_FAIL_SHARE = 0.01  # more than 1 % of expected intervals missing -> fail
+# Values outside these bounds are discarded as missing (see cleaning.py) and logged.
+VALUE_RANGES: dict[str, tuple[float, float]] = {
+    "day_ahead_prices": PRICE_RANGE,
+    "load": LOAD_RANGE_MW,
+    "generation": GENERATION_RANGE_MW,
+}
+# Missing data never stops the pipeline; above this share the completeness warning flags it.
+MISSING_HIGH_SHARE = 0.01
 ZONAL_LOAD_TOLERANCE = 0.03  # median relative gap between sum of zones and Italy
 GAS_CROSS_CHECK_TOLERANCE = 0.10  # relative gap between monthly averages of two gas sources
 

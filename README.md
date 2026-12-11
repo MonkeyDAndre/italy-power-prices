@@ -98,8 +98,11 @@ what each table and column means.
    Downloads are resumable: files already present are skipped.
 2. **Validate** (`validation/`): checks schema, completeness, value ranges, duplicates, the sum of
    the Italian zones against Italy, the presence of the main generation types and the agreement
-   of two gas price sources. Each result (pass, warn or fail) goes to `reports/quality.json`. A
-   failed check stops the pipeline.
+   of two gas price sources. Each result (pass, warn or fail) goes to `reports/quality.json`.
+   Values outside the physical range (for example a negative load) are discarded and treated as
+   missing; every discarded value is listed in `reports/discarded_values.csv`. Missing data and
+   discarded values are warnings and never stop the pipeline; a structural problem (wrong
+   schema, duplicated rows) is a failure and does.
 3. **Build** (`transform/`): turns the raw files into clean tables in UTC, one per dataset and
    year, in `data/processed/`.
 4. **Metrics** (`metrics/`): computes the tables the dashboard reads, in
@@ -181,8 +184,8 @@ Platform and request API access):
     uv run italy-power replicate    # comparison with published figures, reports/replication.json
     uv run italy-power all          # all of the above
 
-`validate` exits with code 1 when a check fails, and `build` skips datasets whose checks failed
-unless `--allow-fail` is given.
+`validate` exits with code 1 when a check fails (schema or duplicates; missing or out-of-range
+values only warn), and `build` skips datasets whose checks failed unless `--allow-fail` is given.
 
 Tests and code checks:
 

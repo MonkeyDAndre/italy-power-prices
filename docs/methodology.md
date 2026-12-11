@@ -20,6 +20,16 @@ and are never committed. EEX has agreed to the publication of derived values, so
 tables contain the daily gas power cost (`gas_cost_daily`), the per-interval cost and gap, and the
 monthly aggregates (data-sources.md, "EEX agreement on derived values").
 
+**Impossible values.** Each ENTSO-E series has a plausibility range (`config.VALUE_RANGES`):
+prices from −500 to 5,000 €/MWh, load and generation from 0 to 120,000 MW. A value outside it
+cannot be real (for example 20.8 million MW of Swiss load on 2026-12-03 at 23:00 UTC), so it is
+discarded and the interval is treated as missing, exactly like an interval the source never
+published. Validation and the build apply the same rule (`cleaning.py`), the `range` check
+reports each case as a warning, and every discarded value is listed in
+`reports/discarded_values.csv`. Missing intervals are warnings, flagged when they exceed 1 % of
+a series; they never stop the pipeline, so one bad point cannot block the refresh of all other
+data.
+
 ## 2. Time handling
 
 - **Storage in UTC.** Every timestamp is a timezone-aware UTC instant marking the start of the

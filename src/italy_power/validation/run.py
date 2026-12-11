@@ -6,18 +6,15 @@ from datetime import date
 
 import pandas as pd
 
-from italy_power import config, paths, storage
+from italy_power import cleaning, config, paths, storage
 from italy_power.validation import checks, report, schemas
 from italy_power.validation.checks import CheckResult
 
-_RANGES = {
-    "day_ahead_prices": config.PRICE_RANGE,
-    "load": config.LOAD_RANGE_MW,
-    "generation": config.GENERATION_RANGE_MW,
-}
 
-
-def validate_electricity(today: date) -> list[CheckResult]:
+def validate_electricity(
+    today: date, discarded: list[pd.DataFrame] | None = None
+) -> list[CheckResult]:
+    """Run the checks; out-of-range rows are appended to `discarded` when a list is given."""
     results: list[CheckResult] = []
     for ds in config.ENTSOE_DATASETS:
         is_gen = ds.name == "generation"
@@ -25,12 +22,18 @@ def validate_electricity(today: date) -> list[CheckResult]:
         groups = ["psr_type", "direction"] if is_gen else None
         schema = schemas.GENERATION_SCHEMA if is_gen else schemas.SERIES_SCHEMA
         for area in ds.areas:
-            df = storage.read_raw("entsoe", ds.name, area)
-            if df.empty:
+            raw = storage.read_raw("entsoe", ds.name, area)
+            if raw.empty:
                 results.append(CheckResult("presence", ds.name, area, "warn", "no raw data"))
                 continue
-            low, high = _RANGES[ds.name]
-            results += schemas.check_schema(df, schema, ds.name, area)
+            low, high = config.VALUE_RANGES[ds.name]
+            results += schemas.check_schema(raw, schema, ds.name, area)
+            results += checks.check_range(raw, ds.name, area, low, high)
+            # The other checks see the data as the build will use it: impossible values removed,
+            # so a discarded interval counts as missing in the completeness check.
+            df, dropped = cleaning.split_out_of_range(raw, ds.name, area, low, high)
+            if discarded is not None:
+                discarded.append(dropped)
             results += checks.check_duplicates(df, ds.name, area, keys)
             results += checks.check_coverage(df, ds.name, area, config.START_DATE, today)
             if is_gen:
@@ -46,9 +49,8 @@ def validate_electricity(today: date) -> list[CheckResult]:
             else:
                 results += checks.check_completeness(df, ds.name, area)
             results += checks.check_resolution(df, ds.name, area, groups)
-            results += checks.check_range(df, ds.name, area, low, high)
-    zonal = pd.concat([storage.read_raw("entsoe", "load", z) for z in config.ITALIAN_ZONES])
-    national = storage.read_raw("entsoe", "load", config.ITALY)
+    zonal = pd.concat([cleaning.read_clean_raw("load", z)[0] for z in config.ITALIAN_ZONES])
+    national = cleaning.read_clean_raw("load", config.ITALY)[0]
     if not zonal.empty and not national.empty:
         results += checks.check_zonal_load_sum(zonal, national)
     return results
@@ -68,6 +70,8 @@ def validate_fuels() -> list[CheckResult]:
 
 
 def validate_all(today: date) -> list[CheckResult]:
-    results = validate_electricity(today) + validate_fuels()
+    discarded: list[pd.DataFrame] = []
+    results = validate_electricity(today, discarded) + validate_fuels()
     report.write_report(results, paths.reports_dir() / "quality.json")
+    cleaning.write_discarded_log(discarded, paths.reports_dir() / "discarded_values.csv")
     return results

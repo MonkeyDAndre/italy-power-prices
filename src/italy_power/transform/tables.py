@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from italy_power import config, paths, storage
+from italy_power import cleaning, config, paths, storage
 from italy_power.timeutils import add_resolution
 
 TABLES: dict[str, tuple[str, str]] = {
@@ -19,7 +19,8 @@ TABLES: dict[str, tuple[str, str]] = {
 def build_table(dataset: str) -> pd.DataFrame:
     _, value_col = TABLES[dataset]
     ds = next(d for d in config.ENTSOE_DATASETS if d.name == dataset)
-    frames = [storage.read_raw("entsoe", dataset, area) for area in ds.areas]
+    # Values outside the physical range are dropped: the interval becomes missing.
+    frames = [cleaning.read_clean_raw(dataset, area)[0] for area in ds.areas]
     frames = [f for f in frames if not f.empty]
     if not frames:
         return pd.DataFrame()
