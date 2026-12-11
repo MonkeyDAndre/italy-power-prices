@@ -1,0 +1,2 @@
+dataset,area,timestamp,psr_type,direction,value,low,high
+load,CH,2026-12-03T23:00:00+00:00,,,20836580.0,0.0,120000.0
